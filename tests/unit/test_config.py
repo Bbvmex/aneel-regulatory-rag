@@ -49,6 +49,13 @@ def test_config_hash_is_stable_and_sensitive():
     assert config_hash(AppConfig.model_validate(raw)) != base
 
 
+def test_config_hash_ignores_the_judge():
+    raw = _raw()
+    base = config_hash(AppConfig.model_validate(raw))
+    raw["models"]["judge"] = "another-judge-model"
+    assert config_hash(AppConfig.model_validate(raw)) == base
+
+
 def test_config_hash_covers_prompt_contents(tmp_path):
     cfg = load_config()
     prompt = tmp_path / "generate.md"

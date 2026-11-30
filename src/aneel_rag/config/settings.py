@@ -209,8 +209,12 @@ def load_prompt(cfg: AppConfig, name: str) -> str:
 
 def config_hash(cfg: AppConfig, length: int = 12) -> str:
     """Resolved config plus prompt contents and corpus: editing a prompt changes the hash."""
+    config = cfg.model_dump(mode="json")
+    # The judge only scores answers: it changes neither retrieval nor generation, its cache is
+    # keyed by its own ID and every report records it. Swapping it must not void the answers.
+    config["models"].pop("judge", None)
     payload = {
-        "config": cfg.model_dump(mode="json"),
+        "config": config,
         "prompts": {
             name: hashlib.sha256(load_prompt(cfg, name).encode("utf-8")).hexdigest()
             for name in PromptsConfig.model_fields

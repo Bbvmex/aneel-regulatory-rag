@@ -55,7 +55,7 @@ def test_default_config_uses_the_pinned_local_generator():
 def test_judge_keeps_its_endpoint_when_the_generator_goes_local():
     chat = get_chat_model("judge", _cfg("local", "qwen"), SECRETS)
     assert (chat.model_name, chat.openai_api_base) == (
-        "gemini-3.1-pro-preview",
+        "gemini-3.8-flash",
         SECRETS.judge_base_url,
     )
 

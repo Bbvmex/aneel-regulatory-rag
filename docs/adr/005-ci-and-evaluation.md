@@ -42,8 +42,8 @@ The full design is recorded in phase 5. Decisions taken before it (2026-11-05):
 
 - **Dataset.** Candidate questions are written by Claude Code from seeded samples and enter as
   drafts; only human-validated items count (ADR-007).
-- **RAGAS stays TBD until there is Gemini quota.** The judge (`gemini-3.1-pro-preview`) returned
-  HTTP 429 (quota exceeded) on the free tier, and the generator is capped at 20 requests a day.
+- **RAGAS stays TBD until there is Gemini quota.** The judge (then `gemini-3.1-pro-preview`;
+  `gemini-3.8-flash` since 2026-11-30, ADR-006) returned HTTP 429 (quota exceeded) on the free tier, and the generator is capped at 20 requests a day.
   Faithfulness and answer relevancy, and the judge-human agreement, are reported as "TBD" until
   the judge can run. Retrieval metrics (recall@k and MRR, all ablations) need no LLM, and
   citation and abstention rates need only the generator.
