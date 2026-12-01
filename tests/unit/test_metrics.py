@@ -14,7 +14,7 @@ from eval.metrics import (
     recall_at_k,
     reciprocal_rank,
 )
-from eval.ragas_metrics import JudgeCache
+from eval.ragas_metrics import JudgeCache, _rate_limited
 from eval.run_eval import (
     gate_metrics,
     load_eval_config,
@@ -263,3 +263,9 @@ def test_eval_config_and_ablation_overlays_load():
     assert fixed.chunking.strategy == "fixed"
     assert fixed.chunking.max_chars == main.chunking.max_chars  # untouched keys are kept
     assert max(ecfg.recall_ks) <= main.retrieval.k_final
+
+
+def test_rate_limit_errors_are_recognised():
+    assert _rate_limited(RuntimeError("Error code: 429 - quota"))
+    assert _rate_limited(RuntimeError("'status': 'RESOURCE_EXHAUSTED'"))
+    assert not _rate_limited(RuntimeError("Error code: 503 - high demand"))

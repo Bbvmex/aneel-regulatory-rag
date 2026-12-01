@@ -5,6 +5,7 @@ Judge: models.judge through the JUDGE_* endpoint; answer-relevancy embeddings: t
 
 import hashlib
 import json
+import time
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Protocol
@@ -62,8 +63,13 @@ class JudgeCache:
         }
 
 
+def _rate_limited(exc: BaseException) -> bool:
+    text = str(exc)
+    return "429" in text or "RESOURCE_EXHAUSTED" in text
+
+
 class RagasJudge:
-    def __init__(self, cfg, strictness: int, embedder):
+    def __init__(self, cfg, settings, embedder):
         from openai import AsyncOpenAI
         from ragas.llms import llm_factory
         from ragas.metrics.collections import AnswerRelevancy, Faithfulness
@@ -84,8 +90,11 @@ class RagasJudge:
         llm = llm_factory(self.model_id, provider="openai", client=client)
         self.faithfulness = Faithfulness(llm=llm)
         self.relevancy = AnswerRelevancy(
-            llm=llm, embeddings=_bge_embeddings(embedder), strictness=strictness
+            llm=llm,
+            embeddings=_bge_embeddings(embedder),
+            strictness=settings.answer_relevancy_strictness,
         )
+        self.settings = settings
 
     def score(self, question: str, answer: str, contexts: Sequence[str]) -> dict[str, float]:
         import asyncio
@@ -97,7 +106,18 @@ class RagasJudge:
             rel = await self.relevancy.ascore(user_input=question, response=answer)
             return {"faithfulness": faith.value, "answer_relevancy": rel.value}
 
-        return asyncio.run(both())
+        # Free-tier pacing: the cache calls this only for new judgements.
+        s = self.settings
+        for attempt in range(s.rate_limit_retries + 1):
+            try:
+                scores = asyncio.run(both())
+                break
+            except Exception as exc:
+                if not _rate_limited(exc) or attempt == s.rate_limit_retries:
+                    raise
+                time.sleep(s.rate_limit_wait_s)
+        time.sleep(s.pause_s)
+        return scores
 
 
 def _bge_embeddings(embedder):

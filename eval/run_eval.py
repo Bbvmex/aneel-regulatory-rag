@@ -65,6 +65,9 @@ class PipelineSettings(_Strict):
 class JudgeSettings(_Strict):
     answer_relevancy_strictness: int
     faithful_threshold: float
+    pause_s: float
+    rate_limit_wait_s: float
+    rate_limit_retries: int
 
 
 class CalibrationSettings(_Strict):
@@ -387,7 +390,7 @@ def run_judge(
     if judge is None:
         from aneel_rag.retrieval.index import make_embedder
 
-        judge = RagasJudge(cfg, ecfg.judge.answer_relevancy_strictness, make_embedder(cfg))
+        judge = RagasJudge(cfg, ecfg.judge, make_embedder(cfg))
     cache = cache or JudgeCache()
     texts = chunk_texts(cfg)
     answered = [r for r in records if r["error"] is None and not r["abstained"]]
