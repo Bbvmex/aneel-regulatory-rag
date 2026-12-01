@@ -63,9 +63,10 @@ class JudgeCache:
         }
 
 
-def _rate_limited(exc: BaseException) -> bool:
+def _transient(exc: BaseException) -> bool:
+    """Rate limit (429) or overload (503): worth waiting out, unlike any other error."""
     text = str(exc)
-    return "429" in text or "RESOURCE_EXHAUSTED" in text
+    return any(s in text for s in ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE"))
 
 
 class RagasJudge:
@@ -113,7 +114,7 @@ class RagasJudge:
                 scores = asyncio.run(both())
                 break
             except Exception as exc:
-                if not _rate_limited(exc) or attempt == s.rate_limit_retries:
+                if not _transient(exc) or attempt == s.rate_limit_retries:
                     raise
                 time.sleep(s.rate_limit_wait_s)
         time.sleep(s.pause_s)

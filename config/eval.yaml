@@ -20,7 +20,7 @@ judge:                                 # RAGAS, main config only; TBD without qu
   faithful_threshold: 1.0              # judge says "faithful" only if every claim is supported,
                                        # the same definition the human label uses
   pause_s: 25                          # after each new judgement: ~5 requests each, free tier 15/min
-  rate_limit_wait_s: 60                # on HTTP 429, wait this long and retry the item ...
+  rate_limit_wait_s: 60                # on HTTP 429 or 503, wait this long and retry the item ...
   rate_limit_retries: 5                # ... at most this many times
 
 calibration:

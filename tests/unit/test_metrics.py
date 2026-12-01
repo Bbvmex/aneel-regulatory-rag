@@ -14,7 +14,7 @@ from eval.metrics import (
     recall_at_k,
     reciprocal_rank,
 )
-from eval.ragas_metrics import JudgeCache, _rate_limited
+from eval.ragas_metrics import JudgeCache, _transient
 from eval.run_eval import (
     gate_metrics,
     load_eval_config,
@@ -265,7 +265,7 @@ def test_eval_config_and_ablation_overlays_load():
     assert max(ecfg.recall_ks) <= main.retrieval.k_final
 
 
-def test_rate_limit_errors_are_recognised():
-    assert _rate_limited(RuntimeError("Error code: 429 - quota"))
-    assert _rate_limited(RuntimeError("'status': 'RESOURCE_EXHAUSTED'"))
-    assert not _rate_limited(RuntimeError("Error code: 503 - high demand"))
+def test_transient_errors_are_recognised():
+    assert _transient(RuntimeError("Error code: 429 - quota"))
+    assert _transient(RuntimeError("Error code: 503 - 'status': 'UNAVAILABLE'"))
+    assert not _transient(RuntimeError("Error code: 400 - invalid argument"))
