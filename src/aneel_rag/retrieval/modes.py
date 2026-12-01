@@ -52,4 +52,13 @@ def search(
             models.Prefetch(query=_sparse(emb), using="sparse", limit=k_sparse, filter=flt)
         )
     fusion = models.FusionQuery(fusion=models.Fusion.RRF)
-    return client.query_points(prefetch=prefetch, query=fusion, limit=limit, **common).points
+    # RRF ties often (rank r in only one list scores the same in either list) and Qdrant has no
+    # stable tie order. Fetch every fused candidate, break ties by chunk ID, then cut.
+    points = client.query_points(
+        prefetch=prefetch, query=fusion, limit=k_dense + k_sparse, **common
+    ).points
+    return deterministic(points)[:limit]
+
+
+def deterministic(points: list[models.ScoredPoint]) -> list[models.ScoredPoint]:
+    return sorted(points, key=lambda p: (-p.score, p.payload["chunk_id"]))
