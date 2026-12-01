@@ -39,7 +39,7 @@ The full approved plan and its current status live in [docs/PLAN.md](docs/PLAN.m
   temperature, quote limits and prompts.
 - **`.env` holds only secrets and endpoints.** `.env.example` is committed. Never hardcode
   secrets, and never read or commit `.env`.
-- Model IDs are pinned: judge `gemini-3.8-flash` (since 2026-11-30; ADR-006); **`-latest` aliases are forbidden**, and
+- Model IDs are pinned: judge `gemini-3.1-flash-lite` (since 2026-12-01; ADR-006); **`-latest` aliases are forbidden**, and
   `settings.py` rejects them.
 - The generator is local since phase 5 (ADR-008): Qwen3.6-35B-A3B through llama.cpp
   (`llm.provider: local`), pinned in `local_llm` by GGUF SHA-256, quantization and llama.cpp build.

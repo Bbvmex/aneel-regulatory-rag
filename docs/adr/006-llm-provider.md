@@ -34,8 +34,9 @@ judge for phase 5 must stay fixed while the generator changes, or the comparison
   that the API was down.
 - **Models.** The generator was `gemini-3.8-flash` (GA, fixed ID), also used by `grade_context`
   in the MVP; since phase 5 it is a local llama.cpp model (ADR-008). The judge was `gemini-3.1-pro-preview`, the only Pro
-  tier (no stable Pro existed); since 2026-11-30 it is `gemini-3.8-flash` (GA, fixed ID), because
-  the free tier gives the Pro preview a quota of 0 (see "Judge swap" below). Risk: a provider can
+  tier (no stable Pro existed); since 2026-12-01 it is `gemini-3.1-flash-lite` (GA, fixed ID), because
+  the free tier gives the Pro preview a quota of 0 and rejects judge-sized prompts on the main
+  Flash models (see "Judge swap" below). Risk: a provider can
   change behavior or withdraw a model. Mitigations: the judge cache is keyed by `judge_model_id`, the judge is calibrated against human
   labels, the ID is written in every report, and `make smoke` fails when the endpoint no longer
   serves a configured model. **`-latest` aliases are forbidden**: `settings.py` rejects any
@@ -56,6 +57,12 @@ judge for phase 5 must stay fixed while the generator changes, or the comparison
   matters, and a later swap to a Pro tier would again be a new judge with a fresh cache.
 - `config_hash` no longer covers `models.judge`: the judge changes neither retrieval nor answers,
   its cache is keyed by its ID, and every report records it. Swapping it keeps the answer cache.
+- **Second swap (2026-12-01): `gemini-3.1-flash-lite`.** Short prompts reached
+  `gemini-3.8-flash`, but every judge-sized prompt (about 11k characters) got HTTP 503 from it and
+  from `gemini-3.5-flash`, across two days and several hours. `gemini-3.1-flash-lite` (GA, fixed
+  ID) answered the same prompt. It is the weakest of the three as a judge; the calibration against
+  human labels is what says whether its scores can be trusted. With billing, `gemini-3.8-flash` is
+  the natural upgrade, and it would start a new judge cache.
 
 ## Alternatives considered
 - **Google's native SDK.** Better feature coverage for Gemini, but llama.cpp would need a second
