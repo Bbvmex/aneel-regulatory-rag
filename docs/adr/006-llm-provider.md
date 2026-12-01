@@ -61,8 +61,8 @@ judge for phase 5 must stay fixed while the generator changes, or the comparison
   `gemini-3.8-flash`, but every judge-sized prompt (about 11k characters) got HTTP 503 from it and
   from `gemini-3.5-flash`, across two days and several hours. `gemini-3.1-flash-lite` (GA, fixed
   ID) answered the same prompt. It is the weakest of the three as a judge; the calibration against
-  human labels is what says whether its scores can be trusted. With billing, `gemini-3.8-flash` is
-  the natural upgrade, and it would start a new judge cache.
+  human labels is what says whether its scores can be trusted. Paying for a stronger judge is
+  ruled out: the project has a permanent zero-spending rule (decision 61).
 
 ## Alternatives considered
 - **Google's native SDK.** Better feature coverage for Gemini, but llama.cpp would need a second

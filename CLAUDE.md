@@ -35,6 +35,11 @@ The full approved plan and its current status live in [docs/PLAN.md](docs/PLAN.m
   unless a report in `eval/reports/` (with date, git SHA and config hash) produced it. Without a
   report, write "TBD".
 
+## Cost
+- **Zero spending (permanent, decided 2026-12-01).** The project never pays for anything: no API
+  billing, paid plans, paid hosting or paid tools. Only free tiers and local resources. When a
+  free tier falls short, adapt (smaller model, pacing, caching, waiting), never propose paying.
+
 ## Configuration
 - **Every parameter that affects results lives in `config/*.yaml`**: models, k values, chunking,
   temperature, quote limits and prompts.
