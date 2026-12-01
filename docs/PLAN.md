@@ -6,7 +6,7 @@
 
 ## Status
 
-_Atualizado em 2026-11-12._
+_Atualizado em 2026-12-01._
 
 | Fase | Estado | Referência |
 |---|---|---|
@@ -15,8 +15,21 @@ _Atualizado em 2026-11-12._
 | 2 — Chunking + indexação + retrieval | **concluída** (merge em 2026-10-23), incluindo a rodada 5 de revisão | PR #4, commit `6caf7f8`; rodada 5 no PR #6, commit `b4e01de` |
 | 3 — Grafo + validação + abstenção | **concluída** (merge em 2026-11-12) | PR #7, commit `377cbfd` |
 | 4 — Dataset | **concluída** (merge em 2026-11-12; validação humana concluída em 2026-11-12: 90 de 90 `validated`). Corpus atualizado para a versão de 27/10/2026 (decisões 46 e 47) antes de terminar a validação | PR #8, commit `000e239`; corpus no PR #9, commit `df9cd2c`; validação em `chore/dataset-validated` |
-| 5 | **em revisão** (PR da branch `phase-5`): gerador fixado (48), prompt dos IDs (51), reranker com loop e cache (49 e 50), métricas, runner, ablações, cache do juiz, calibração e eval-gate (52 a 57). **Parada:** rotular `eval/judge_calibration.jsonl` e definir `eval/thresholds.yaml`. juiz trocado (58 e 59); RAGAS no relatório `eval/reports/2026-12-01_1f0797b_fd0488cff3b0.md`; concordância juiz × humano segue TBD até a rotulagem | setup em `chore/phase-5-generator-setup` (PR #11); avaliação em `phase-5`; relatório `eval/reports/2026-11-12_a61fbc2_487b79b3beea.md` |
+| 5 | **em revisão** (PR #12 da branch `phase-5`, com PR #11 de base e PR #13 por cima): gerador fixado (48), prompt dos IDs (51), reranker com loop e cache (49 e 50), métricas, runner, ablações, cache do juiz, calibração e eval-gate (52 a 57), troca e ritmo do juiz (58 a 60), hybrid determinístico (62), lote de definições (63). Decisões 52 a 62 aprovadas pelo dono em 2026-12-01. O que falta está em **Pendências**. | setup em `chore/phase-5-generator-setup` (PR #11); avaliação em `phase-5` (PR #12); fix em `fix/hybrid-tiebreak` (PR #13); relatórios em `eval/reports/` |
 | 6 (opcional), 7, 8 (bônus) | pendentes | — |
+
+### Pendências
+
+Lista fixa: atualizada a cada mudança, até a Fase 5 ser concluída.
+
+- [ ] **Dono:** validar as 6 perguntas de definições do Art. 2 (`q-091` a `q-096`, lote 4) em `eval/dataset.jsonl`, seguindo `eval/VALIDATION_GUIDE.md`.
+- [ ] **Dono:** rotular `eval/judge_calibration.jsonl` (20 itens: `faithful`, `status: validated`, `validated_by`).
+- [ ] **Claude:** depois dos dois itens acima, rodar `make eval ARGS="--judge"` (gera respostas só para as perguntas novas, na GPU com pausas; mede o recorte de definições e a concordância juiz × humano) e commitar o relatório.
+- [ ] **Dono:** encerrar ou levar adiante as decisões 27 e 30, conforme o recall do recorte de definições nesse relatório (decisão 63).
+- [ ] **Dono:** definir `eval/thresholds.yaml` a partir desse relatório; aí `make eval-gate` passa a valer.
+- [ ] **Dono:** revisar e fazer o merge dos PRs na ordem #11 → #12 → #13.
+- [ ] **Claude:** depois dos merges, marcar a Fase 5 como concluída nesta seção.
+- A Fase 6 só começa com autorização do dono.
 
 ### Decisões tomadas fora do plano
 
@@ -48,10 +61,10 @@ _Atualizado em 2026-11-12._
 | 24 | **`context_unit_ids`** (review do PR #4, item 5): cada chunk lista os units repetidos como contexto (caput, § ou inciso pai), separados de `unit_ids`, que segue só com o corpo (base das métricas de recall). **Para a Fase 3:** a validação de citação aceita um unit presente em `unit_ids` **ou** em `context_unit_ids` dos chunks recuperados. | ADR-002, Fase 3 |
 | 25 | **Para a Fase 5** (review do PR #4, item 6): o relatório inclui o recall@`k_candidates` (20) do modo `hybrid`, que é o teto do reranker: ele só reordena esse conjunto, então nenhum recall@5 do `hybrid+rerank` pode passar dele. | Fase 5 |
 | 26 | **Latência do `hybrid+rerank` em CPU** (review do PR #4, rodadas 3 e 5): alta demais para uso interativo, e quase todo o tempo é do reranker. A medição avulsa, com setup e números, está no [comentário do PR #4](https://github.com/Bbvmex/aneel-regulatory-rag/pull/4#issuecomment-6346818825). Pela regra do `CLAUDE.md`, nenhum número de desempenho entra nos docs sem um relatório em `eval/reports/`. **No início da Fase 5, antes de qualquer mudança que afete resultado:**<br>a. diagnosticar o reranker: tokens reais por par, padding até `max_length` ou até o par mais longo do lote, threads do torch e tamanho do lote;<br>b. cachear os scores do reranker pela chave (pergunta, hash do chunk, `reranker_model`, `rerank_max_length`);<br>c. incluir na ablação `rerank_max_length` 512/1024 e `k_candidates` 10/20, e escolher o padrão pelos números e pelo teto de recall@20 (decisão 25). | PR #4, Fase 5 |
-| 27 | **Item de atenção para a Fase 5** (review do PR #4, rodada 3): os chunks do Art. 2 juntam cerca de 10 definições cada. Se o recall nas perguntas sobre definições for baixo, considerar um chunk por definição, **só no Art. 2**. | Fase 5 |
+| 27 | **Item de atenção para a Fase 5** (review do PR #4, rodada 3): os chunks do Art. 2 juntam cerca de 10 definições cada. Se o recall nas perguntas sobre definições for baixo, considerar um chunk por definição, **só no Art. 2**. → **Opção (b) aprovada em 2026-12-01: medir antes (decisão 63).** | Fase 5 |
 | 28 | **Modelos fixados por commit e carregados offline** (review do PR #4, rodada 5, itens 2 e 3):<br>• `models.embedding_revision` e `models.reranker_revision` guardam o commit do Hub (40 caracteres hex; o `settings.py` rejeita branch, tag ou hash curto);<br>• a revisão do embedding entra no `index_config_hash` e no id do cache de embeddings. A do reranker não entra no índice, porque ele só reordena na consulta (mesmo critério de modo e k), mas entra no `config_hash` completo dos relatórios;<br>• os modelos são carregados só do cache local (`local_files_only`), e um cache ausente gera um erro claro ("run `make models`"). `make models` baixa as revisões fixadas uma vez, sem ONNX e sem imagens;<br>• `make index`, `make query` e `make eval` exportam `HF_HUB_OFFLINE=1`, o que evita o HTTP 429 do Hub visto na revisão manual. | ADR-003, `retrieval/hub.py` |
 | 29 | **Atenção na Fase 5, paráfrases** (rodada 5, item 4): em "cortou minha luz sem avisar", o `sparse` não trouxe artigo de suspensão, o `hybrid` empatou ruído do sparse com o artigo certo no topo, o `dense` acertou e o rerank tirou o ruído. A ablação deve reportar `dense` × `hybrid` num recorte de paráfrases. Detalhes no [comentário da rodada 5](https://github.com/Bbvmex/aneel-regulatory-rag/pull/4#issuecomment-6370315213). | Fase 5 |
-| 30 | **Atenção na Fase 5, definições** (rodada 5, item 5): em "O que são bandeiras tarifárias?" (resposta no `art-2-inc-II`), o Art. 2 ficou fora do top 5 no `dense` e no `hybrid`, dominado pelos Arts. 307–310, e só entrou com o rerank. Isso confirma a decisão 27, e mostra que a definição estava no pool de candidatos do `hybrid` (teto da decisão 25). | Fase 5 |
+| 30 | **Atenção na Fase 5, definições** (rodada 5, item 5): em "O que são bandeiras tarifárias?" (resposta no `art-2-inc-II`), o Art. 2 ficou fora do top 5 no `dense` e no `hybrid`, dominado pelos Arts. 307–310, e só entrou com o rerank. Isso confirma a decisão 27, e mostra que a definição estava no pool de candidatos do `hybrid` (teto da decisão 25). → **Ver decisão 63.** | Fase 5 |
 | 31 | **Para a Fase 3** (rodada 5, item 6): os scores do reranker saturam perto do máximo em algumas consultas. **Nunca usar o score do reranker como limiar de abstenção**; quem decide é o `grade_context`. | Fase 3 |
 | 32 | **Para a Fase 5** (rodada 5, item 7): a avaliação carrega os modelos uma vez por execução, e não uma vez por pergunta. | Fase 5 |
 | 33 | **Candidatas para a Fase 4** (rodada 5, item 8), que entram como `draft`, como todas: "O que é unidade consumidora?" (não há definição explícita, então é um quase-acerto sem resposta) e "prazo do orçamento" (Arts. 56 e 64, `multi_article`). | Fase 4 |
@@ -83,6 +96,7 @@ _Atualizado em 2026-11-12._
 | 59 | **Segunda troca do juiz (2026-12-01):** `gemini-3.8-flash` → `gemini-3.1-flash-lite` (GA, ID fixo). No free tier, prompts do tamanho do juiz (~11 mil caracteres) recebiam HTTP 503 em todas as tentativas no 3.8 e no 3.5 Flash; o Flash-Lite respondeu. É o juiz mais fraco dos três, e a calibração juiz × humano diz se dá para confiar nele. Pagar por um juiz mais forte está descartado (decisão 61). | ADR-006, `config/default.yaml` |
 | 60 | **Ritmo do juiz no free tier:** pausa de `judge.pause_s` (25 s) depois de cada julgamento novo (cerca de 5 requisições; o limite é 15/min) e, em HTTP 429 ou 503, espera `rate_limit_wait_s` (60 s) e tenta de novo até `rate_limit_retries` (5) vezes. Valores em `config/eval.yaml`. | ADR-005, `eval/ragas_metrics.py` |
 | 61 | **Gasto zero (permanente, 2026-12-01):** o projeto não paga por nada: nem faturamento de API, nem planos, hospedagem ou ferramentas pagas. Só free tiers e recursos locais. Quando um free tier não basta, adapta-se (modelo menor, ritmo, cache, espera) em vez de pagar. | `CLAUDE.md` |
+| 63 | **Decisões 27 e 30, opção (b): medir antes de mudar o chunking** (aprovada em 2026-12-01). Um lote suplementar (lote 4, `SUPPLEMENTS` em `eval/schema.py`) traz 6 perguntas `factual_single` sobre definições do Art. 2, sorteadas com seed entre os incisos do Art. 2 e escritas como draft (ADR-007). Depois da validação, o recorte `definitions_art2` do relatório diz se o recall basta; só um recall baixo levaria a um chunk por definição. | ADR-007, `eval/drafts/batch-4.jsonl` |
 
 ---
 

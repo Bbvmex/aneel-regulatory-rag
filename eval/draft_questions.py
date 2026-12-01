@@ -23,7 +23,9 @@ from aneel_rag.retrieval.index import PROCESSED, StaleProcessedError, check_proc
 from eval.schema import (
     CATEGORIES,
     DATASET,
+    DEFINITIONS_BATCH,
     N_BATCHES,
+    SUPPLEMENTS,
     Category,
     Item,
     batch_quota,
@@ -146,6 +148,15 @@ def plan_batches(units: list[Unit], seed: int) -> dict[int, dict[Category, list[
     return plan
 
 
+def plan_definitions(units: list[Unit], seed: int) -> dict[Category, list[Unit]]:
+    """Seeded sample of Art. 2 incisos (the definitions), 2x the batch quota."""
+    pool = [u for u in units if u.article_id == "art-2" and u.kind == "inc"]
+    pool = [u for u in pool if len(u.text) >= MIN_CHARS]
+    n = batch_quota(DEFINITIONS_BATCH)["factual_single"] * OVERSAMPLE
+    picked = random.Random(seed).sample(sorted(pool, key=lambda u: u.id), n)
+    return {cat: picked if cat == "factual_single" else [] for cat in CATEGORIES}
+
+
 def _article_text(article_id: str, by_article: Mapping[str, list[Unit]]) -> str:
     lines, size = [], 0
     for u in by_article[article_id]:
@@ -170,7 +181,7 @@ def render_brief(batch: int, seed: int, plan: dict[Category, list[Unit]], units:
         + ", ".join(f"{cat} {quota[cat]}" for cat in CATEGORIES)
         + f". Each category lists {OVERSAMPLE}x candidates; skip the weak ones.",
     ]
-    for cat in CATEGORIES:
+    for cat in (c for c in CATEGORIES if quota[c]):
         out += ["", f"## {cat} ({quota[cat]} to write)"]
         for u in plan[cat]:
             out += ["", f"### {u.id} — {' > '.join(u.hierarchy_path)}", ""]
@@ -224,7 +235,10 @@ def _units() -> list[Unit]:
 
 def cmd_brief(batch: int, seed: int) -> int:
     units = live_norm_units(_units())
-    plan = plan_batches(units, seed)[batch]
+    if batch == DEFINITIONS_BATCH:
+        plan = plan_definitions(units, seed)
+    else:
+        plan = plan_batches(units, seed)[batch]
     DRAFTS.mkdir(exist_ok=True)
     path = DRAFTS / f"batch-{batch}-brief.md"
     path.write_text(render_brief(batch, seed, plan, units), encoding="utf-8", newline="\n")
@@ -259,7 +273,9 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name in ("brief", "add"):
         p = sub.add_parser(name)
-        p.add_argument("--batch", type=int, required=True, choices=range(1, N_BATCHES + 1))
+        p.add_argument(
+            "--batch", type=int, required=True, choices=[*range(1, N_BATCHES + 1), *SUPPLEMENTS]
+        )
         p.add_argument("--seed", type=int, default=DEFAULT_SEED)
         if name == "add":
             p.add_argument("--generated-by", default=DEFAULT_AUTHOR)
