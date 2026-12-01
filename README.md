@@ -8,7 +8,7 @@ norm does not answer the question.
 > employer or client and uses only the public text of the norm.
 
 **Status:** work in progress — phase 5 (evaluation). Results: see the latest report in
-[`eval/reports/`](eval/reports/); RAGAS metrics are TBD until the judge has quota.
+[`eval/reports/`](eval/reports/); the judge-human agreement is TBD until the calibration set is labelled.
 
 Each citation shows the device ID and the quoted text, plus a link to the official ANEEL page
 (leis.org) using a URL text fragment. The passage is highlighted only in Chromium-based browsers
@@ -108,7 +108,7 @@ make validate-dataset      # schema, unit IDs against the corpus, counts by stat
 ```bash
 make index OVERLAY=config/ablations/fixed_chunking.yaml   # once: collection for the chunking ablation
 make eval                  # ablations + full graph on validated items (starts its own llama-server)
-make eval ARGS="--judge"   # also RAGAS faithfulness and answer relevancy (needs judge quota)
+make eval ARGS="--judge"   # also RAGAS faithfulness and answer relevancy (judge endpoint in .env)
 make calibration           # draft eval/judge_calibration.jsonl for human faithfulness labels
 make eval-gate             # compare the current config's report with eval/thresholds.yaml
 ```
@@ -120,9 +120,10 @@ chunking, reranker truncated at 512 tokens, 10 reranker candidates). The full gr
 the main config and reports abstention accuracy on unanswerable questions, the false abstention
 rate, and the share of valid, imprecise and invalid citations. Answers are cached per config hash
 and question, so an interrupted run resumes, and the runner waits for the GPU to cool between
-questions. RAGAS uses the pinned judge with a file cache per judged answer; until the judge has
-quota, faithfulness, answer relevancy and the judge-human agreement are reported as TBD
-([ADR-005](docs/adr/005-ci-and-evaluation.md)). Reports are written to
+questions. RAGAS uses the pinned judge (`gemini-3.1-flash-lite`, free tier, paced to its rate
+limit) with a file cache per judged answer. In [2026-12-01_1f0797b_fd0488cff3b0.md](eval/reports/2026-12-01_1f0797b_fd0488cff3b0.md), over the 68 answered
+questions, faithfulness is 0.896 and answer relevancy 0.801; the judge-human agreement stays TBD
+until `eval/judge_calibration.jsonl` is labelled ([ADR-005](docs/adr/005-ci-and-evaluation.md)). Reports are written to
 `eval/reports/<date>_<git sha>_<config hash>.{md,json}`. The gate fails while
 `eval/thresholds.yaml` is empty.
 

@@ -28,8 +28,9 @@ The full approved plan and its current status live in [docs/PLAN.md](docs/PLAN.m
 - Candidate questions are written by Claude Code from the seeded briefs of
   `eval/draft_questions.py`, following `prompts/draft_questions.md` (ADR-007). They are added only
   through `make draft-add`, which writes drafts; never write `validated` or `validated_by`.
-- RAGAS metrics (faithfulness, answer relevancy) and judge-human agreement stay **TBD** until there
-  is Gemini quota for the judge (ADR-005).
+- RAGAS metrics (faithfulness, answer relevancy) come only from a report run with `--judge`
+  (first one: 2026-12-01). The judge-human agreement stays **TBD** until the user labels
+  `eval/judge_calibration.jsonl` (ADR-005).
 - **No metric, percentage or performance number** may appear in the README, docs or commits
   unless a report in `eval/reports/` (with date, git SHA and config hash) produced it. Without a
   report, write "TBD".

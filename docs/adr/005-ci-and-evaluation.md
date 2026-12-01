@@ -42,10 +42,12 @@ The full design is recorded in phase 5. Decisions taken before it (2026-11-05):
 
 - **Dataset.** Candidate questions are written by Claude Code from seeded samples and enter as
   drafts; only human-validated items count (ADR-007).
-- **RAGAS stays TBD until there is Gemini quota.** The judge (then `gemini-3.1-pro-preview`;
-  `gemini-3.1-flash-lite` since 2026-12-01, ADR-006) returned HTTP 429 (quota exceeded) on the free tier, and the generator is capped at 20 requests a day.
-  Faithfulness and answer relevancy, and the judge-human agreement, are reported as "TBD" until
-  the judge can run. Retrieval metrics (recall@k and MRR, all ablations) need no LLM, and
+- **RAGAS stays TBD until there is Gemini quota.** The judge (`gemini-3.1-pro-preview` at the
+  time) returned HTTP 429 (quota exceeded) on the free tier, and the generator is capped at 20
+  requests a day. Faithfulness and answer relevancy, and the judge-human agreement, are reported
+  as "TBD" until the judge can run. *Update 2026-12-01:* the judge is now `gemini-3.1-flash-lite`
+  (ADR-006), and the first report with RAGAS is `eval/reports/2026-12-01_1f0797b_fd0488cff3b0.md`;
+  the agreement waits for human labels. Retrieval metrics (recall@k and MRR, all ablations) need no LLM, and
   citation and abstention rates need only the generator.
 - **Generator for the full pipeline: chosen at the start of phase 5.** The likely option is a
   local model served by llama.cpp through the existing `llm.provider: local` switch (ADR-006).
@@ -87,7 +89,9 @@ The full design is recorded in phase 5. Decisions taken before it (2026-11-05):
   bge-m3 dense vectors as the relevancy embeddings. Each judgement is a file
   `data/cache/judge/<sha256>.json`, keyed by (question, answer, contexts, judge model); the
   report shows the cache directory, hits, new calls and a hash of the keys used. Without quota
-  the report says TBD.
+  the report says TBD. On the free tier the judge pauses after each new judgement and waits out
+  HTTP 429 and 503 (`judge.pause_s`, `rate_limit_wait_s`, `rate_limit_retries` in
+  `config/eval.yaml`).
 - **Judge calibration.** `make calibration` samples 20 answered questions of the latest full
   report into `eval/judge_calibration.jsonl` as drafts with `faithful: null`; it never
   overwrites the file. With validated labels and `--judge`, the report shows accuracy and
