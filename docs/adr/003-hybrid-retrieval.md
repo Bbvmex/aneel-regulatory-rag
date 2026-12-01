@@ -21,7 +21,9 @@ Everything must run on CPU, and CI runs without models.
 - **Modes** (`retrieval.mode`, overridable per call):
   - `dense` and `sparse`: one query on that vector, top `k_final`;
   - `hybrid`: two prefetches (`k_dense`, `k_sparse`) fused server-side by Qdrant with
-    Reciprocal Rank Fusion (`FusionQuery(RRF)`), top `k_final`;
+    Reciprocal Rank Fusion (`FusionQuery(RRF)`), top `k_final`. RRF ties often and Qdrant has no
+    stable tie order, so every fused candidate is fetched and sorted by score, then chunk ID,
+    before the cut (2026-12-01; found when two runs gave different `hybrid` ablation numbers);
   - `hybrid+rerank`: the hybrid pool of `k_candidates` (20) is rescored by the cross-encoder
     `BAAI/bge-reranker-v2-m3` (normalized scores), top `k_final` (5).
 - **Default filter.** `status != revoked` and `doc_type == norm`, applied to every prefetch and to

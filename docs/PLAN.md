@@ -83,6 +83,7 @@ _Atualizado em 2026-11-12._
 | 59 | **Segunda troca do juiz (2026-12-01):** `gemini-3.8-flash` → `gemini-3.1-flash-lite` (GA, ID fixo). No free tier, prompts do tamanho do juiz (~11 mil caracteres) recebiam HTTP 503 em todas as tentativas no 3.8 e no 3.5 Flash; o Flash-Lite respondeu. É o juiz mais fraco dos três, e a calibração juiz × humano diz se dá para confiar nele. Pagar por um juiz mais forte está descartado (decisão 61). | ADR-006, `config/default.yaml` |
 | 60 | **Ritmo do juiz no free tier:** pausa de `judge.pause_s` (25 s) depois de cada julgamento novo (cerca de 5 requisições; o limite é 15/min) e, em HTTP 429 ou 503, espera `rate_limit_wait_s` (60 s) e tenta de novo até `rate_limit_retries` (5) vezes. Valores em `config/eval.yaml`. | ADR-005, `eval/ragas_metrics.py` |
 | 61 | **Gasto zero (permanente, 2026-12-01):** o projeto não paga por nada: nem faturamento de API, nem planos, hospedagem ou ferramentas pagas. Só free tiers e recursos locais. Quando um free tier não basta, adapta-se (modelo menor, ritmo, cache, espera) em vez de pagar. | `CLAUDE.md` |
+| 62 | **Hybrid determinístico (PR `fix/hybrid-tiebreak`):** o RRF do Qdrant empata com frequência e não tem ordem estável nos empates, então a ablação `hybrid` mudava entre execuções. Agora todos os candidatos fundidos são buscados e ordenados por score e depois por chunk ID antes do corte. O `dense` e todas as variantes com reranker não mudaram; os números novos do `hybrid` estão em `eval/reports/2026-12-01_caedc18_fd0488cff3b0.md`. | ADR-003, `retrieval/modes.py` |
 
 ---
 
