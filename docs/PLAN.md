@@ -22,10 +22,11 @@ _Atualizado em 2026-12-01._
 
 Lista fixa: atualizada a cada mudança, até a Fase 5 ser concluída.
 
-- [ ] **Dono:** validar as 6 perguntas de definições do Art. 2 (`q-091` a `q-096`, lote 4) em `eval/dataset.jsonl`, seguindo `eval/VALIDATION_GUIDE.md`.
-- [ ] **Dono:** rotular `eval/judge_calibration.jsonl` (20 itens: `faithful`, `status: validated`, `validated_by`).
-- [ ] **Claude:** depois dos dois itens acima, rodar `make eval ARGS="--judge"` (gera respostas só para as perguntas novas, na GPU com pausas; mede o recorte de definições e a concordância juiz × humano) e commitar o relatório.
+- [x] **Dono:** validar as 6 perguntas de definições do Art. 2 (`q-091` a `q-096`, lote 4). Feito em 2026-12-01.
+- [x] **Dono:** rotular `eval/judge_calibration.jsonl` (18 fiéis, 2 não fiéis). Feito em 2026-12-02.
+- [x] **Claude:** rodar `make eval ARGS="--judge"` e commitar o relatório: `eval/reports/2026-12-02_d5cdf70_fd0488cff3b0.md`.
 - [ ] **Dono:** encerrar ou levar adiante as decisões 27 e 30, conforme o recall do recorte de definições nesse relatório (decisão 63).
+- [ ] **Dono:** decidir o que fazer com o juiz, dada a concordância medida nesse relatório (acurácia 80,0%, kappa 0,231).
 - [ ] **Dono:** definir `eval/thresholds.yaml` a partir desse relatório; aí `make eval-gate` passa a valer.
 - [ ] **Dono:** revisar e fazer o merge dos PRs na ordem #11 → #12 → #13.
 - [ ] **Claude:** depois dos merges, marcar a Fase 5 como concluída nesta seção.

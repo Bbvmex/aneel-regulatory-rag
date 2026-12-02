@@ -47,7 +47,8 @@ The full design is recorded in phase 5. Decisions taken before it (2026-11-05):
   requests a day. Faithfulness and answer relevancy, and the judge-human agreement, are reported
   as "TBD" until the judge can run. *Update 2026-12-01:* the judge is now `gemini-3.1-flash-lite`
   (ADR-006), and the first report with RAGAS is `eval/reports/2026-12-01_1f0797b_fd0488cff3b0.md`;
-  the agreement waits for human labels. Retrieval metrics (recall@k and MRR, all ablations) need no LLM, and
+  the first with the judge-human agreement (20 labels: accuracy 80.0%, kappa 0.231) is
+  `eval/reports/2026-12-02_d5cdf70_fd0488cff3b0.md`. Retrieval metrics (recall@k and MRR, all ablations) need no LLM, and
   citation and abstention rates need only the generator.
 - **Generator for the full pipeline: chosen at the start of phase 5.** The likely option is a
   local model served by llama.cpp through the existing `llm.provider: local` switch (ADR-006).
