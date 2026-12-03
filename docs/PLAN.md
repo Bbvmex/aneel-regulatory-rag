@@ -28,13 +28,14 @@ Lista fixa: atualizada a cada mudança, até a Fase 5 ser concluída.
 - [ ] **Dono:** encerrar ou levar adiante as decisões 27 e 30, conforme o recall do recorte de definições nesse relatório (decisão 63).
 - [ ] **Dono:** decidir o que fazer com o juiz, dada a concordância medida nesse relatório (acurácia 80,0%, kappa 0,231). Decisão 64 em reavaliação: ver decisões 65 a 69.
 - [x] **Claude:** reclassificar c-011 (fiel) e c-015 (não fiel) pela definição da decisão 65. Feito em 2026-12-02, a pedido do dono.
-- [ ] **Claude:** lote 5 do dataset, com 10 definições do Art. 2 e 4 conceitos ausentes da norma (decisão 68).
+- [x] **Claude:** lote 5 do dataset, com 10 definições do Art. 2 e 4 conceitos ausentes da norma (decisão 68): `q-097` a `q-110`.
 - [ ] **Dono:** revisar o lote 5, que entrou com `validated`/`bbvmex` pré-preenchidos (decisão 68).
-- [ ] **Claude:** ampliar a calibração com cerca de 20 itens em draft e pôr o intervalo do kappa no relatório (decisão 67).
+- [x] **Claude:** ampliar a calibração com 20 itens em draft (`c-021` a `c-040`) e pôr o intervalo do kappa no relatório (decisão 67).
 - [ ] **Dono:** rotular os itens novos da calibração (decisão 67).
-- [ ] **Claude:** teste do idioma do juiz (decisão 69, B).
-- [ ] **Claude:** medição do pool das definições e simulação de um chunk por inciso, só CPU (decisão 69, C).
-- [ ] **Claude:** repetir as ablações de retrieval na `fix/hybrid-tiebreak` (decisão 69, D).
+- [x] **Claude:** teste do idioma do juiz (decisão 69, B). A instrução em PT-BR não melhorou a concordância; os prompts padrão ficam. Detalhes no PR #12.
+- [x] **Claude:** medição do pool das definições e simulação de um chunk por inciso, só CPU (decisão 69, C). A simulação pôs no pool definições que o índice atual não alcança e não mudou o recall das perguntas fora do Art. 2. Detalhes no PR #12; números só entram em docs depois de um relatório.
+- [ ] **Dono:** decidir se implementa um chunk por inciso no Art. 2 (decisões 27 e 30), à luz da simulação.
+- [x] **Claude:** repetir as ablações de retrieval na `fix/hybrid-tiebreak` (decisão 69, D): `eval/reports/2026-12-02_af1304b_fd0488cff3b0_partial.md`. O top 5 da configuração principal não mudou nas 76 perguntas antigas.
 - [ ] **Claude:** correção do contexto do juiz, que exige reavaliar todas as respostas (decisão 66). Planejada, ainda não autorizada.
 - [ ] **Dono:** definir `eval/thresholds.yaml` a partir desse relatório; aí `make eval-gate` passa a valer.
 - [ ] **Dono:** revisar e fazer o merge dos PRs na ordem #11 → #12 → #13.
