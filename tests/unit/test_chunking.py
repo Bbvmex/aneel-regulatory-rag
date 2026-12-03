@@ -102,6 +102,18 @@ def test_chunk_status_and_doc_type_are_uniform():
         assert ({status[i] for i in c.unit_ids} == {"revoked"}) == (c.status == "revoked")
 
 
+def test_definition_articles_get_one_chunk_per_inciso():
+    assert "art-2" in CFG.per_inciso_articles
+    kind = {u.id: u.kind for u in units()}
+    art2 = [c for c in structural() if c.article_id == "art-2" and c.status == "active"]
+    for chunk in art2:
+        incisos = [i for i in chunk.unit_ids if kind[i] == "inc"]
+        assert len(incisos) == 1, chunk.chunk_id
+        assert chunk.unit_ids[chunk.unit_ids.index(incisos[0]) :][1:] == [
+            i for i in chunk.unit_ids if i.startswith(incisos[0] + "-")
+        ], chunk.chunk_id
+
+
 # --- structural, synthetic ---------------------------------------------------------------
 
 
@@ -115,6 +127,20 @@ def test_split_repeats_head_as_context_and_packs_siblings():
     ]
     assert all(c.text.startswith("TÍTULO I — GERAL\nArt. 1º Caput.") for c in chunks)
     assert [c.context_unit_ids for c in chunks] == [[], ["art-1"]]
+
+
+def test_per_inciso_keeps_alineas_with_their_inciso_and_ignores_budget():
+    caput = _unit("art-1", None, "Art. 1º Definições:")
+    inc1 = _unit("art-1-inc-I", "art-1", "I - termo um: x;")
+    al = _unit("art-1-inc-I-al-a", "art-1-inc-I", "a) detalhe;")
+    inc2 = _unit("art-1-inc-II", "art-1", "II - termo dois: y.")
+    chunks = chunk_structural([caput, inc1, al, inc2], max_chars=3000, per_inciso={"art-1"})
+    assert [c.unit_ids for c in chunks] == [
+        ["art-1", "art-1-inc-I", "art-1-inc-I-al-a"],
+        ["art-1-inc-II"],
+    ]
+    assert [c.context_unit_ids for c in chunks] == [[], ["art-1"]]
+    assert "Art. 1º Definições:" in chunks[1].text
 
 
 def test_revoked_units_get_their_own_chunk_with_live_caput():
