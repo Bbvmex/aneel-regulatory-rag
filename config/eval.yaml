@@ -26,3 +26,5 @@ judge:                                 # RAGAS, main config only; TBD without qu
 calibration:
   n: 20                                # answered questions sampled for human faithfulness labels
   seed: 20261112
+  bootstrap_resamples: 2000            # percentile bootstrap of the judge-human kappa (decision 67)
+  bootstrap_seed: 20261202

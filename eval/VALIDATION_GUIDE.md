@@ -60,7 +60,10 @@ make test               # includes the same checks against the versioned extract
 ## Labelling the judge calibration set
 
 `eval/judge_calibration.jsonl` (from `make calibration`) holds 20 real answers of the main
-configuration, each with the excerpts the generator saw (`contexts`). For each line, read the
+configuration, each with the excerpts the generator saw (`contexts`). Items `c-021` to `c-040`
+(PLAN decision 67) add negatives: `origin: pipeline` are real answers likely to be unfaithful
+(`faithful: null`, label them), and `origin: perturbation` are correct answers changed on purpose
+(`faithful: false` by construction; `notes` says what changed, confirm it). For each line, read the
 answer against the contexts only, not against your own knowledge of the norm:
 
 - `"faithful": true` when every claim of the answer is present in the text of the contexts;

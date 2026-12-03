@@ -1,5 +1,6 @@
 """Pure evaluation metrics; ranked results are lists of ID sets, best first."""
 
+import random
 from collections import Counter
 from collections.abc import Collection, Iterable, Sequence
 
@@ -62,9 +63,37 @@ def cohen_kappa(a: Sequence[bool], b: Sequence[bool]) -> float | None:
     return (observed - expected) / (1 - expected)
 
 
-def agreement(judge: Sequence[bool], human: Sequence[bool]) -> dict:
+def kappa_interval(
+    judge: Sequence[bool], human: Sequence[bool], resamples: int, seed: int, level: float = 0.95
+) -> tuple[float, float] | None:
+    """Percentile bootstrap over items; resamples with a constant label are skipped."""
+    rng = random.Random(seed)
+    n = len(human)
+    kappas = []
+    for _ in range(resamples):
+        idx = [rng.randrange(n) for _ in range(n)]
+        k = cohen_kappa([judge[i] for i in idx], [human[i] for i in idx])
+        if k is not None:
+            kappas.append(k)
+    if not kappas:
+        return None
+    kappas.sort()
+    tail = (1 - level) / 2
+    return kappas[int(tail * len(kappas))], kappas[
+        min(len(kappas) - 1, int((1 - tail) * len(kappas)))
+    ]
+
+
+def agreement(
+    judge: Sequence[bool], human: Sequence[bool], resamples: int = 0, seed: int = 0
+) -> dict:
+    """`detected`: share of the human "not faithful" labels the judge also flags."""
+    flagged = [not j for j, h in zip(judge, human, strict=True) if not h]
     return {
         "n": len(human),
         "accuracy": mean(float(j == h) for j, h in zip(judge, human, strict=True)),
         "kappa": cohen_kappa(judge, human) if human else None,
+        "kappa_ci95": kappa_interval(judge, human, resamples, seed) if resamples else None,
+        "unfaithful": len(flagged),
+        "detected": mean(float(f) for f in flagged),
     }

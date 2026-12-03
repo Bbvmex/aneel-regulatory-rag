@@ -73,6 +73,8 @@ class JudgeSettings(_Strict):
 class CalibrationSettings(_Strict):
     n: int
     seed: int
+    bootstrap_resamples: int
+    bootstrap_seed: int
 
 
 class EvalConfig(_Strict):
@@ -416,7 +418,12 @@ def run_judge(
             >= threshold
             for c in labelled
         ]
-        out["agreement"] = agreement(judged, [bool(c["faithful"]) for c in labelled])
+        out["agreement"] = agreement(
+            judged,
+            [bool(c["faithful"]) for c in labelled],
+            ecfg.calibration.bootstrap_resamples,
+            ecfg.calibration.bootstrap_seed,
+        )
     out["cache"] = cache.stats()
     return out
 
@@ -573,6 +580,18 @@ def render(report: dict) -> str:
         lines.append(
             f"- judge-human agreement on {ag['n']} validated calibration items: "
             f"accuracy {pct(ag['accuracy'])}, Cohen's kappa {num(ag['kappa'])}"
+            + (
+                f" (95% bootstrap interval {num(ag['kappa_ci95'][0])} to "
+                f"{num(ag['kappa_ci95'][1])})"
+                if ag.get("kappa_ci95")
+                else ""
+            )
+            + (
+                f"; judge flags {pct(ag['detected'])} of the {ag['unfaithful']} "
+                "answers labelled not faithful"
+                if ag.get("unfaithful")
+                else ""
+            )
             if ag
             else "- judge-human agreement: TBD (no validated calibration items)"
         )
