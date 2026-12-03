@@ -168,10 +168,22 @@ def test_pipeline_metrics_by_hand():
     assert m["citation_rates"]["invalid"] == 0.2
     assert m["abstention_reasons"] == {"citations": 1, "insufficient_context": 1}
     assert m["retried"] == 1
+    assert m["concept_abstention_accuracy"] is None
 
     flat = gate_metrics([], "h", {"metrics": m}, "TBD")
     assert flat["pipeline.false_abstention_rate"] == pytest.approx(1 / 3)
     assert flat["judge.faithfulness"] is None
+
+
+def test_pipeline_metrics_concept_slice():
+    records = [
+        _answer("q-1", "unanswerable", True, reason="insufficient_context"),
+        _answer("q-2", "unanswerable", False, ["art-9"], ["valid"]),
+        _answer("q-3", "unanswerable", True, reason="insufficient_context"),
+    ]
+    m = pipeline_metrics(records, frozenset({"q-2", "q-3"}))
+    assert m["concept_unanswerable"] == 2
+    assert m["concept_abstention_accuracy"] == 0.5
 
 
 class FakeJudge:

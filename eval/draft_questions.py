@@ -23,7 +23,7 @@ from aneel_rag.retrieval.index import PROCESSED, StaleProcessedError, check_proc
 from eval.schema import (
     CATEGORIES,
     DATASET,
-    DEFINITIONS_BATCH,
+    DEFINITIONS_BATCHES,
     N_BATCHES,
     SUPPLEMENTS,
     Category,
@@ -41,6 +41,12 @@ DEFAULT_AUTHOR = "claude-code/claude-opus-5-5"
 OVERSAMPLE = 2  # candidates per slot, so weak units can be skipped
 MIN_CHARS = 120  # shorter units rarely carry a full rule
 ARTICLE_CHARS = 2500  # cap per article in the brief; long ones are cut
+
+CONCEPT_NOTE = (
+    'No candidates: ask explicitly for the concept of a sector term ("O que é X?") that the '
+    "norm does not define anywhere. Search the whole corpus for the term first; notes name the "
+    "nearest unit and say why there is no definition."
+)
 
 DEADLINE = re.compile(
     r"\b\d+(?:[.,]\d+)?\s*(?:\([^)]{1,40}\)\s*)?"
@@ -148,11 +154,17 @@ def plan_batches(units: list[Unit], seed: int) -> dict[int, dict[Category, list[
     return plan
 
 
-def plan_definitions(units: list[Unit], seed: int) -> dict[Category, list[Unit]]:
-    """Seeded sample of Art. 2 incisos (the definitions), 2x the batch quota."""
+def plan_definitions(
+    units: list[Unit], seed: int, batch: int = 4, used: frozenset[str] = frozenset()
+) -> dict[Category, list[Unit]]:
+    """Seeded sample of Art. 2 incisos (the definitions), 2x the batch quota.
+
+    `used` holds incisos earlier definitions batches already turned into questions. The
+    unanswerable slots get no candidates: they ask for concepts the norm does not define.
+    """
     pool = [u for u in units if u.article_id == "art-2" and u.kind == "inc"]
-    pool = [u for u in pool if len(u.text) >= MIN_CHARS]
-    n = batch_quota(DEFINITIONS_BATCH)["factual_single"] * OVERSAMPLE
+    pool = [u for u in pool if len(u.text) >= MIN_CHARS and u.id not in used]
+    n = batch_quota(batch)["factual_single"] * OVERSAMPLE
     picked = random.Random(seed).sample(sorted(pool, key=lambda u: u.id), n)
     return {cat: picked if cat == "factual_single" else [] for cat in CATEGORIES}
 
@@ -183,6 +195,8 @@ def render_brief(batch: int, seed: int, plan: dict[Category, list[Unit]], units:
     ]
     for cat in (c for c in CATEGORIES if quota[c]):
         out += ["", f"## {cat} ({quota[cat]} to write)"]
+        if not plan[cat]:
+            out += ["", CONCEPT_NOTE]
         for u in plan[cat]:
             out += ["", f"### {u.id} — {' > '.join(u.hierarchy_path)}", ""]
             if cat == "multi_article":
@@ -235,8 +249,10 @@ def _units() -> list[Unit]:
 
 def cmd_brief(batch: int, seed: int) -> int:
     units = live_norm_units(_units())
-    if batch == DEFINITIONS_BATCH:
-        plan = plan_definitions(units, seed)
+    if batch in DEFINITIONS_BATCHES:
+        earlier = [i for i in load_items() if i.batch in DEFINITIONS_BATCHES and i.batch < batch]
+        used = frozenset(i.source_unit_id for i in earlier)
+        plan = plan_definitions(units, seed, batch, used)
     else:
         plan = plan_batches(units, seed)[batch]
     DRAFTS.mkdir(exist_ok=True)

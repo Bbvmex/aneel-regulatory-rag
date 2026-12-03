@@ -40,7 +40,7 @@ from eval.metrics import (
     reciprocal_rank,
 )
 from eval.runtime import git_state, gpu_temp, wait_below, wait_healthy
-from eval.schema import Item, load_items
+from eval.schema import DEFINITIONS_BATCHES, Item, load_items
 
 EVAL_CONFIG = PROJECT_ROOT / "config" / "eval.yaml"
 REPORTS = PROJECT_ROOT / "eval" / "reports"
@@ -241,7 +241,8 @@ def pipeline_record(item: Item, state: dict, seconds: float, error: str | None) 
     return rec
 
 
-def pipeline_metrics(records: list[dict]) -> dict:
+def pipeline_metrics(records: list[dict], concept_ids: frozenset[str] = frozenset()) -> dict:
+    """`concept_ids`: unanswerable questions asking for a concept the norm does not define."""
     ok = [r for r in records if r["error"] is None]
     answerable = [r for r in ok if r["category"] != "unanswerable"]
     unanswerable = [r for r in ok if r["category"] == "unanswerable"]
@@ -251,10 +252,13 @@ def pipeline_metrics(records: list[dict]) -> dict:
     cited_expected = [
         not r["abstained"] and any(covers(c, r["expected"]) for c in r["cited"]) for r in answerable
     ]
+    concept = [r["abstained"] for r in unanswerable if r["id"] in concept_ids]
     return {
         "questions": len(records),
         "errors": len(records) - len(ok),
         **rates,
+        "concept_abstention_accuracy": mean(float(a) for a in concept) if concept else None,
+        "concept_unanswerable": len(concept),
         "answered_citing_expected": mean(float(x) for x in cited_expected),
         "abstention_reasons": dict(
             Counter(r["abstention_reason"] for r in ok if r["abstained"]).most_common()
@@ -459,7 +463,10 @@ def run(args: argparse.Namespace) -> Path:
         question_of = {i.id: i.question for i in items}
         for r in answered["records"]:
             r["question"] = question_of[r["id"]]
-        pipeline = {"metrics": pipeline_metrics(answered["records"]), **answered}
+        concept_ids = frozenset(
+            i.id for i in items if i.batch in DEFINITIONS_BATCHES and i.category == "unanswerable"
+        )
+        pipeline = {"metrics": pipeline_metrics(answered["records"], concept_ids), **answered}
     judge: dict | str = "TBD: judge not run (no Gemini quota, ADR-005); use --judge"
     if args.judge and pipeline is not None:
         judge = run_judge(cfg, ecfg, pipeline["records"])
@@ -657,6 +664,14 @@ def _render_pipeline(pipeline: dict) -> list[str]:
         f"{', '.join(f'`{s}`' for s in cache['record_git_shas'])})",
         f"- abstention accuracy on unanswerable: {pct(m['abstention_accuracy'])} "
         f"(n={m['unanswerable']})",
+        *(
+            [
+                f"- of which concepts the norm does not define (`definitions_unanswerable`): "
+                f"{pct(m['concept_abstention_accuracy'])} (n={m['concept_unanswerable']})"
+            ]
+            if m.get("concept_unanswerable")
+            else []
+        ),
         f"- false abstention rate on answerable: {pct(m['false_abstention_rate'])} "
         f"(n={m['answerable']})",
         f"- answerable questions answered citing an expected unit (or its ancestor or "
