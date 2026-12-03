@@ -175,3 +175,13 @@ def test_definitions_batch_samples_art2_incisos_only():
     assert all(u.article_id == "art-2" and u.kind == "inc" for u in picked)
     assert plan_definitions(units, seed=1000) == plan
     assert not any(plan[c] for c in CATEGORIES if c != "factual_single")
+
+
+def test_second_definitions_batch_skips_used_incisos():
+    units = [u for u in corpus_units().values() if u.doc_type == "norm" and u.status != "revoked"]
+    used = frozenset(u.id for u in plan_definitions(units, seed=1000)["factual_single"][:6])
+    plan = plan_definitions(units, seed=1000, batch=5, used=used)
+    picked = {u.id for u in plan["factual_single"]}
+    assert batch_quota(5)["factual_single"] == 10 and batch_quota(5)["unanswerable"] == 4
+    assert len(picked) == 20 and not picked & used
+    assert plan["unanswerable"] == []

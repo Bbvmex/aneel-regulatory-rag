@@ -25,10 +25,14 @@ TOTALS: dict[Category, int] = {
     "unanswerable": 20,
 }
 N_BATCHES = 3
-# Supplementary batches outside the 90-item plan. Batch 4: Art. 2 definitions, so the
-# definitions slice can be measured (decisions 27 and 30, PLAN decision 63).
-SUPPLEMENTS: dict[int, dict[Category, int]] = {4: {"factual_single": 6}}
-DEFINITIONS_BATCH = 4
+# Supplementary batches outside the 90-item plan. Batches 4 and 5: Art. 2 definitions, so the
+# definitions slice can be measured (decisions 27 and 30, PLAN decisions 63 and 68). Batch 5 also
+# asks for concepts the norm does not define, which the system must refuse.
+SUPPLEMENTS: dict[int, dict[Category, int]] = {
+    4: {"factual_single": 6},
+    5: {"factual_single": 10, "unanswerable": 4},
+}
+DEFINITIONS_BATCHES = (4, 5)
 MIN_VALIDATED = 50
 
 DATASET = Path(__file__).resolve().parent / "dataset.jsonl"

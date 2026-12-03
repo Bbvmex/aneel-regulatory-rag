@@ -10,6 +10,7 @@ from eval.metrics import (
     agreement,
     citation_rates,
     cohen_kappa,
+    kappa_interval,
     mean,
     recall_at_k,
     reciprocal_rank,
@@ -78,6 +79,17 @@ def test_agreement_by_hand():
     assert out["n"] == 5
     assert out["accuracy"] == 0.8
     assert out["kappa"] == pytest.approx(0.32 / 0.52)
+    assert out["unfaithful"] == 3 and out["detected"] == pytest.approx(2 / 3)
+    assert out["kappa_ci95"] is None
+
+
+def test_kappa_interval_brackets_the_estimate_and_is_seeded():
+    judge = [True] * 14 + [False] * 6
+    human = [True] * 12 + [False, True] + [False] * 6
+    k = cohen_kappa(judge, human)
+    lo, hi = kappa_interval(judge, human, resamples=500, seed=1)
+    assert lo <= k <= hi
+    assert kappa_interval(judge, human, resamples=500, seed=1) == (lo, hi)
 
 
 def _record(qid, expected, ranked, pool=None):
@@ -168,10 +180,22 @@ def test_pipeline_metrics_by_hand():
     assert m["citation_rates"]["invalid"] == 0.2
     assert m["abstention_reasons"] == {"citations": 1, "insufficient_context": 1}
     assert m["retried"] == 1
+    assert m["concept_abstention_accuracy"] is None
 
     flat = gate_metrics([], "h", {"metrics": m}, "TBD")
     assert flat["pipeline.false_abstention_rate"] == pytest.approx(1 / 3)
     assert flat["judge.faithfulness"] is None
+
+
+def test_pipeline_metrics_concept_slice():
+    records = [
+        _answer("q-1", "unanswerable", True, reason="insufficient_context"),
+        _answer("q-2", "unanswerable", False, ["art-9"], ["valid"]),
+        _answer("q-3", "unanswerable", True, reason="insufficient_context"),
+    ]
+    m = pipeline_metrics(records, frozenset({"q-2", "q-3"}))
+    assert m["concept_unanswerable"] == 2
+    assert m["concept_abstention_accuracy"] == 0.5
 
 
 class FakeJudge:
