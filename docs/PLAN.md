@@ -6,7 +6,7 @@
 
 ## Status
 
-_Atualizado em 2026-12-01._
+_Atualizado em 2026-12-04._
 
 | Fase | Estado | Referência |
 |---|---|---|
@@ -15,12 +15,12 @@ _Atualizado em 2026-12-01._
 | 2 — Chunking + indexação + retrieval | **concluída** (merge em 2026-10-23), incluindo a rodada 5 de revisão | PR #4, commit `6caf7f8`; rodada 5 no PR #6, commit `b4e01de` |
 | 3 — Grafo + validação + abstenção | **concluída** (merge em 2026-11-12) | PR #7, commit `377cbfd` |
 | 4 — Dataset | **concluída** (merge em 2026-11-12; validação humana concluída em 2026-11-12: 90 de 90 `validated`). Corpus atualizado para a versão de 27/10/2026 (decisões 46 e 47) antes de terminar a validação | PR #8, commit `000e239`; corpus no PR #9, commit `df9cd2c`; validação em `chore/dataset-validated` |
-| 5 | **em revisão** (PR #12 da branch `phase-5`, com PR #11 de base e PR #13 por cima): gerador fixado (48), prompt dos IDs (51), reranker com loop e cache (49 e 50), métricas, runner, ablações, cache do juiz, calibração e eval-gate (52 a 57), troca e ritmo do juiz (58 a 60), hybrid determinístico (62), lote de definições (63). Decisões 52 a 62 aprovadas pelo dono em 2026-12-01. O que falta está em **Pendências**. | setup em `chore/phase-5-generator-setup` (PR #11); avaliação em `phase-5` (PR #12); fix em `fix/hybrid-tiebreak` (PR #13); relatórios em `eval/reports/` |
+| 5 — Avaliação | **em andamento**: código no `main` (merge em 2026-12-04, squash dos PRs #11 a #14), mas a fase só fecha quando as **Pendências** abertas forem resolvidas. Gerador fixado (48), prompt dos IDs (51), reranker com loop e cache (49 e 50), métricas, runner, ablações, cache do juiz, calibração e eval-gate (52 a 57), troca e ritmo do juiz (58 a 60), hybrid determinístico (62), definições (63, 68 e 70), definição de fiel e calibração ampliada (65 e 67). | PR #11, commit `423341d`; PRs #12 a #14, commit `aa66198`; último relatório `eval/reports/2026-12-03_4e296f2_1797da173f2e.md` |
 | 6 (opcional), 7, 8 (bônus) | pendentes | — |
 
 ### Pendências
 
-Lista fixa: atualizada a cada mudança, até a Fase 5 ser concluída.
+Lista fixa: atualizada a cada mudança. Os itens abertos abaixo bloqueiam o fechamento da Fase 5.
 
 - [x] **Dono:** validar as 6 perguntas de definições do Art. 2 (`q-091` a `q-096`, lote 4). Feito em 2026-12-01.
 - [x] **Dono:** rotular `eval/judge_calibration.jsonl` (18 fiéis, 2 não fiéis). Feito em 2026-12-02.
@@ -40,8 +40,8 @@ Lista fixa: atualizada a cada mudança, até a Fase 5 ser concluída.
 - [x] **Claude:** repetir as ablações de retrieval na `fix/hybrid-tiebreak` (decisão 69, D): `eval/reports/2026-12-02_af1304b_fd0488cff3b0_partial.md`. O top 5 da configuração principal não mudou nas 76 perguntas antigas.
 - [ ] **Claude:** correção do contexto do juiz, que exige reavaliar todas as respostas (decisão 66). Planejada, ainda não autorizada.
 - [ ] **Dono:** definir `eval/thresholds.yaml` a partir desse relatório; aí `make eval-gate` passa a valer.
-- [ ] **Dono:** revisar e fazer o merge dos PRs na ordem #11 → #12 → #13.
-- [ ] **Claude:** depois dos merges, marcar a Fase 5 como concluída nesta seção.
+- [x] **Dono:** revisar e fazer o merge dos PRs #11 a #14. Feito em 2026-12-04 (squash).
+- [ ] **Claude:** marcar a Fase 5 como concluída nesta seção quando os itens acima fecharem e o dono confirmar.
 - A Fase 6 só começa com autorização do dono.
 
 ### Decisões tomadas fora do plano
