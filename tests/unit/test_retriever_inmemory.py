@@ -166,3 +166,17 @@ def test_cached_reranker_scores_each_pair_once(tmp_path):
     other = CachedReranker(inner, tmp_path / "rerank.sqlite", salt="m@rev|max_length=1024")
     other.score("q", ["aa"])
     assert inner.calls[-1] == ["aa"]  # another max_length is another score
+
+
+def test_hybrid_ties_are_broken_by_chunk_id():
+    from qdrant_client import models
+
+    from aneel_rag.retrieval.modes import deterministic
+
+    def point(cid, score):
+        return models.ScoredPoint(id=cid, version=0, score=score, payload={"chunk_id": cid})
+
+    tied = [point("c", 0.5), point("a", 0.5), point("b", 0.9), point("d", 0.1)]
+    expected = ["b", "a", "c", "d"]
+    assert [p.payload["chunk_id"] for p in deterministic(tied)] == expected
+    assert [p.payload["chunk_id"] for p in deterministic(tied[::-1])] == expected

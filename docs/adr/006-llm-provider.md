@@ -33,13 +33,36 @@ judge for phase 5 must stay fixed while the generator changes, or the comparison
   not turn it into an abstention: an abstention means the norm does not answer the question, not
   that the API was down.
 - **Models.** The generator was `gemini-3.8-flash` (GA, fixed ID), also used by `grade_context`
-  in the MVP; since phase 5 it is a local llama.cpp model (ADR-008). The judge is `gemini-3.1-pro-preview`. There is no current stable Pro model, so a
-  preview is the only option at that tier. Risk: a preview ID can change behavior or be withdrawn.
-  Mitigations: the judge cache is keyed by `judge_model_id`, the judge is calibrated against human
+  in the MVP; since phase 5 it is a local llama.cpp model (ADR-008). The judge was `gemini-3.1-pro-preview`, the only Pro
+  tier (no stable Pro existed); since 2026-12-01 it is `gemini-3.1-flash-lite` (GA, fixed ID), because
+  the free tier gives the Pro preview a quota of 0 and rejects judge-sized prompts on the main
+  Flash models (see "Judge swap" below). Risk: a provider can
+  change behavior or withdraw a model. Mitigations: the judge cache is keyed by `judge_model_id`, the judge is calibrated against human
   labels, the ID is written in every report, and `make smoke` fails when the endpoint no longer
   serves a configured model. **`-latest` aliases are forbidden**: `settings.py` rejects any
   generator or judge ID ending in `-latest` (tested).
 - **Temperature** is `generation.temperature` (0) for both roles.
+
+### Judge swap (2026-11-30)
+- A probe of the free tier returned HTTP 429 with `limit: 0` for `gemini-3.1-pro-preview`
+  (requests per day, requests per minute and input tokens): the Pro preview is not part of the
+  free tier, so waiting for the quota to reset would never unblock it.
+- `gemini-3.8-flash` replaces it: GA with a fixed ID, the newest Flash, and already vetted here as
+  the MVP generator. The generator is now a local Qwen model (ADR-008), so the judge does not
+  grade its own model family. The probe saw HTTP 503 (high demand), not 429, so Flash has quota;
+  the client retries 5xx, and the judge cache lets an interrupted run resume.
+- Not chosen: `gemini-4-*` codenames, which carry no description or dated version (one answered,
+  the others also have a free quota of 0); `gemini-2.5-*`, no longer served to new users.
+- A Flash judge is weaker than a Pro one. The judge-human calibration measures how much that
+  matters, and a later swap to a Pro tier would again be a new judge with a fresh cache.
+- `config_hash` no longer covers `models.judge`: the judge changes neither retrieval nor answers,
+  its cache is keyed by its ID, and every report records it. Swapping it keeps the answer cache.
+- **Second swap (2026-12-01): `gemini-3.1-flash-lite`.** Short prompts reached
+  `gemini-3.8-flash`, but every judge-sized prompt (about 11k characters) got HTTP 503 from it and
+  from `gemini-3.5-flash`, across two days and several hours. `gemini-3.1-flash-lite` (GA, fixed
+  ID) answered the same prompt. It is the weakest of the three as a judge; the calibration against
+  human labels is what says whether its scores can be trusted. Paying for a stronger judge is
+  ruled out: the project has a permanent zero-spending rule (decision 61).
 
 ## Alternatives considered
 - **Google's native SDK.** Better feature coverage for Gemini, but llama.cpp would need a second

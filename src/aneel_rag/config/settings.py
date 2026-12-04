@@ -72,6 +72,7 @@ class RetrievalConfig(_Strict):
 class ChunkingConfig(_Strict):
     strategy: Literal["structural", "fixed"]
     max_chars: int
+    per_inciso_articles: list[str]
     fixed_size: int
     fixed_overlap: int
 
@@ -172,9 +173,26 @@ class Secrets(BaseSettings):
     log_level: str = "INFO"
 
 
-def load_config(path: Path | str = DEFAULT_CONFIG) -> AppConfig:
+def deep_merge(base: dict, overlay: dict) -> dict:
+    merged = dict(base)
+    for key, value in overlay.items():
+        if isinstance(value, dict) and isinstance(merged.get(key), dict):
+            merged[key] = deep_merge(merged[key], value)
+        else:
+            merged[key] = value
+    return merged
+
+
+def load_config(
+    path: Path | str = DEFAULT_CONFIG, overlays: tuple[Path | str, ...] = ()
+) -> AppConfig:
+    """Overlays (e.g. config/ablations/*.yaml) override only the keys they set."""
     with open(path, encoding="utf-8") as fh:
-        return AppConfig.model_validate(yaml.safe_load(fh))
+        data = yaml.safe_load(fh)
+    for overlay in overlays:
+        with open(_resolve(Path(overlay)), encoding="utf-8") as fh:
+            data = deep_merge(data, yaml.safe_load(fh) or {})
+    return AppConfig.model_validate(data)
 
 
 @lru_cache
@@ -192,8 +210,12 @@ def load_prompt(cfg: AppConfig, name: str) -> str:
 
 def config_hash(cfg: AppConfig, length: int = 12) -> str:
     """Resolved config plus prompt contents and corpus: editing a prompt changes the hash."""
+    config = cfg.model_dump(mode="json")
+    # The judge only scores answers: it changes neither retrieval nor generation, its cache is
+    # keyed by its own ID and every report records it. Swapping it must not void the answers.
+    config["models"].pop("judge", None)
     payload = {
-        "config": cfg.model_dump(mode="json"),
+        "config": config,
         "prompts": {
             name: hashlib.sha256(load_prompt(cfg, name).encode("utf-8")).hexdigest()
             for name in PromptsConfig.model_fields

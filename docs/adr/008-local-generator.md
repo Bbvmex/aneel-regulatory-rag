@@ -81,5 +81,5 @@ example; no candidate wrote brackets in the report run. The same exploratory run
 - The seconds per question in the pilot report are not comparable across candidates: the reranker
   cache filled during the first candidate. The token rates are comparable.
 - Changing the generator means a new pilot report and a new pin, decided with the user.
-- The judge stays `gemini-3.1-pro-preview` (ADR-006); RAGAS metrics remain TBD until there is
-  quota (ADR-005).
+- The judge stays on Gemini (`gemini-3.1-flash-lite` since 2026-12-01, ADR-006); RAGAS metrics remain
+  TBD until a report with the judge exists (ADR-005).

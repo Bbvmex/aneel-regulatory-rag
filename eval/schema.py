@@ -25,6 +25,14 @@ TOTALS: dict[Category, int] = {
     "unanswerable": 20,
 }
 N_BATCHES = 3
+# Supplementary batches outside the 90-item plan. Batches 4 and 5: Art. 2 definitions, so the
+# definitions slice can be measured (decisions 27 and 30, PLAN decisions 63 and 68). Batch 5 also
+# asks for concepts the norm does not define, which the system must refuse.
+SUPPLEMENTS: dict[int, dict[Category, int]] = {
+    4: {"factual_single": 6},
+    5: {"factual_single": 10, "unanswerable": 4},
+}
+DEFINITIONS_BATCHES = (4, 5)
 MIN_VALIDATED = 50
 
 DATASET = Path(__file__).resolve().parent / "dataset.jsonl"
@@ -64,6 +72,8 @@ class Item(BaseModel):
 
 def batch_quota(batch: int) -> dict[Category, int]:
     """Per-batch share of TOTALS; remainders rotate across categories so every batch has 30."""
+    if batch in SUPPLEMENTS:
+        return {cat: SUPPLEMENTS[batch].get(cat, 0) for cat in CATEGORIES}
     quota = {}
     for i, (cat, total) in enumerate(TOTALS.items()):
         base, extra = divmod(total, N_BATCHES)

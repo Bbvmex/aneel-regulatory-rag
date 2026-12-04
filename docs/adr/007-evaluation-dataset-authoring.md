@@ -50,6 +50,10 @@ that protects the dataset is not who writes the drafts but that only a human val
   questions written from the brief only, never from retrieval output; expected units are the most
   specific complete set; `unanswerable` items are near misses checked against the full text.
 - **Validation** follows `eval/VALIDATION_GUIDE.md`. Only `validated` items count in phase 5.
+- **Supplementary batches** (2026-12-01). `SUPPLEMENTS` in `eval/schema.py` adds batches outside
+  the 90-item plan with their own quota; the original batches and totals are unchanged. Batch 4
+  holds 6 `factual_single` questions on the Art. 2 definitions, sampled with the seed from the
+  Art. 2 incisos (2x the quota), so the definitions slice can be measured (decisions 27 and 30).
 
 ## Alternatives considered
 - **Gemini as author, as planned.** Blocked by the quota, and it would favor the system under
