@@ -1,6 +1,7 @@
 """One chunk per article; long articles split along the device tree (ADR-002)."""
 
 from collections import defaultdict
+from collections.abc import Collection
 from itertools import groupby
 
 from aneel_rag.chunking.models import Chunk
@@ -71,13 +72,37 @@ def _merge(parts: list[Part], budget: int) -> list[Part]:
     return merged
 
 
-def _article_chunks(article_id: str, units: list[Unit], max_chars: int) -> list[Chunk]:
+def _per_inciso_parts(units: list[Unit]) -> list[Part]:
+    # Definition lists: each inciso of the caput (with its alíneas) is a chunk under the caput.
+    ids = {u.id for u in units}
+    children: dict[str | None, list[Unit]] = defaultdict(list)
+    for unit in units:
+        children[unit.parent_id if unit.parent_id in ids else None].append(unit)
+
+    def subtree(unit: Unit) -> list[Unit]:
+        return [unit] + [d for c in children[unit.id] for d in subtree(c)]
+
+    caput, *others = children[None]
+    parts: list[Part] = [([caput], subtree(c)) for c in children[caput.id]]
+    parts += [([caput], subtree(root)) for root in others]
+    if not parts:
+        return [([], [caput])]
+    parts[0] = ([], [caput, *parts[0][1]])
+    return parts
+
+
+def _article_chunks(
+    article_id: str, units: list[Unit], max_chars: int, per_inciso: bool = False
+) -> list[Chunk]:
     path = article_path(units)
     live = [u for u in units if u.status != "revoked"]
     revoked = [u for u in units if u.status == "revoked"]
     chunks = []
     if live:
-        parts = _split_tree(live, max_chars, len(path) + 1, [])
+        if per_inciso:
+            parts = _per_inciso_parts(live)
+        else:
+            parts = _split_tree(live, max_chars, len(path) + 1, [])
         for n, (ctx, body) in enumerate(parts):
             chunks.append(_chunk(f"structural:{article_id}:{n}", path, ctx, body, "active"))
     if revoked:
@@ -116,13 +141,16 @@ def _annex_chunk(unit: Unit) -> Chunk:
     )
 
 
-def chunk_structural(units: list[Unit], max_chars: int) -> list[Chunk]:
-    """A single device longer than max_chars is never split; its chunk may exceed the limit."""
+def chunk_structural(
+    units: list[Unit], max_chars: int, per_inciso: Collection[str] = ()
+) -> list[Chunk]:
+    """A single device longer than max_chars is never split; its chunk may exceed the limit.
+    Articles in per_inciso get one chunk per inciso of the caput, whatever their size."""
     chunks: list[Chunk] = []
     for (doc_type, article_id), group in groupby(units, key=lambda u: (u.doc_type, u.article_id)):
         group = list(group)
         if doc_type == "annex":
             chunks += [_annex_chunk(u) for u in group]
         else:
-            chunks += _article_chunks(article_id, group, max_chars)
+            chunks += _article_chunks(article_id, group, max_chars, article_id in per_inciso)
     return chunks

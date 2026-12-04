@@ -72,6 +72,7 @@ class RetrievalConfig(_Strict):
 class ChunkingConfig(_Strict):
     strategy: Literal["structural", "fixed"]
     max_chars: int
+    per_inciso_articles: list[str]
     fixed_size: int
     fixed_overlap: int
 

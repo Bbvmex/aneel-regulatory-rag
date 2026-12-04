@@ -1,0 +1,5895 @@
+{
+ "kind": "eval",
+ "date": "2026-12-02",
+ "git_sha": "af1304b",
+ "config_hash": "fd0488cff3b0",
+ "eval_config_hash": "a6f675f56b69",
+ "corpus_sha256": "4c0dbc7f6f25fd5db3e1ca1edeaed55228d0a4b27e3a92c0de3620e3af851ba8",
+ "parts": {
+  "ablations": true,
+  "pipeline": false,
+  "judge": false
+ },
+ "validated_items": 110,
+ "draft_items_ignored": 0,
+ "rejected_items_ignored": 0,
+ "items_by_category": {
+  "factual_single": 46,
+  "multi_article": 20,
+  "deadline_or_value": 20,
+  "unanswerable": 24
+ },
+ "models": {
+  "generator": "qwen3.6-35b-a3b-ud-q4_k_m",
+  "judge": "gemini-3.1-flash-lite",
+  "embedding": "BAAI/bge-m3",
+  "embedding_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "reranker": "BAAI/bge-reranker-v2-m3",
+  "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+ },
+ "generator": {
+  "gguf_repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+  "gguf_file": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+  "gguf_sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61",
+  "quantization": "UD-Q4_K_M",
+  "llama_cpp_build": "b12110",
+  "ctx_size": 16384,
+  "threads": 8,
+  "flash_attn": "on",
+  "fit_target_mib": 1024,
+  "reasoning": "off"
+ },
+ "retrieval": {
+  "mode": "hybrid+rerank",
+  "k_dense": 20,
+  "k_sparse": 20,
+  "k_candidates": 20,
+  "k_final": 5,
+  "include_revoked": false,
+  "include_annexes": false
+ },
+ "libraries": {
+  "FlagEmbedding": "1.4.2",
+  "torch": "2.14.1+cpu",
+  "qdrant-client": "1.19.1",
+  "langgraph": "1.2.16",
+  "langchain-openai": "1.7.2",
+  "ragas": "0.4.3"
+ },
+ "eval_config": {
+  "recall_ks": [
+   1,
+   3,
+   5
+  ],
+  "ablations": [
+   "config\\ablations\\dense.yaml",
+   "config\\ablations\\hybrid.yaml",
+   "config\\ablations\\hybrid_rerank.yaml",
+   "config\\ablations\\fixed_chunking.yaml",
+   "config\\ablations\\rerank_512.yaml",
+   "config\\ablations\\k_candidates_10.yaml"
+  ],
+  "pipeline": {
+   "pause_s": 8.0,
+   "gpu_hot_c": 80,
+   "gpu_cool_c": 70,
+   "gpu_start_below_c": 60
+  },
+  "judge": {
+   "answer_relevancy_strictness": 3,
+   "faithful_threshold": 1.0,
+   "pause_s": 25.0,
+   "rate_limit_wait_s": 60.0,
+   "rate_limit_retries": 5
+  },
+  "calibration": {
+   "n": 20,
+   "seed": 20261112,
+   "bootstrap_resamples": 2000,
+   "bootstrap_seed": 20261202
+  }
+ },
+ "gate_metrics": {
+  "retrieval.article_recall@1": 0.7015503875968992,
+  "retrieval.article_recall@3": 0.8740310077519381,
+  "retrieval.article_recall@5": 0.9089147286821706,
+  "retrieval.article_mrr": 0.8463178294573643,
+  "retrieval.article_pool_recall@20": 0.9302325581395349,
+  "retrieval.unit_recall@1": 0.6655038759689923,
+  "retrieval.unit_recall@3": 0.863953488372093,
+  "retrieval.unit_recall@5": 0.9104651162790698,
+  "retrieval.unit_mrr": 0.825968992248062,
+  "retrieval.unit_pool_recall@20": 0.9302325581395349,
+  "judge.faithfulness": null,
+  "judge.answer_relevancy": null
+ },
+ "ablations": [
+  {
+   "name": "dense",
+   "overlay": "config/ablations/dense.yaml",
+   "config_hash": "5c4678212ad1",
+   "mode": "dense",
+   "chunking": "structural",
+   "k_candidates": 20,
+   "rerank_max_length": null,
+   "metrics": {
+    "all": {
+     "article": {
+      "n": 86,
+      "recall@1": 0.5736434108527132,
+      "recall@3": 0.7403100775193798,
+      "recall@5": 0.7926356589147288,
+      "mrr": 0.7155038759689922
+     },
+     "unit": {
+      "n": 86,
+      "recall@1": 0.5511627906976744,
+      "recall@3": 0.7186046511627907,
+      "recall@5": 0.7709302325581395,
+      "mrr": 0.6903100775193799
+     }
+    },
+    "factual_single": {
+     "article": {
+      "n": 46,
+      "recall@1": 0.5434782608695652,
+      "recall@3": 0.7391304347826086,
+      "recall@5": 0.7608695652173914,
+      "mrr": 0.6322463768115941
+     },
+     "unit": {
+      "n": 46,
+      "recall@1": 0.5,
+      "recall@3": 0.6956521739130435,
+      "recall@5": 0.717391304347826,
+      "mrr": 0.5851449275362319
+     }
+    },
+    "multi_article": {
+     "article": {
+      "n": 20,
+      "recall@1": 0.26666666666666666,
+      "recall@3": 0.4833333333333333,
+      "recall@5": 0.6583333333333333,
+      "mrr": 0.6558333333333334
+     },
+     "unit": {
+      "n": 20,
+      "recall@1": 0.27,
+      "recall@3": 0.49000000000000005,
+      "recall@5": 0.665,
+      "mrr": 0.6558333333333334
+     }
+    },
+    "deadline_or_value": {
+     "article": {
+      "n": 20,
+      "recall@1": 0.95,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 0.9666666666666666
+     },
+     "unit": {
+      "n": 20,
+      "recall@1": 0.95,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 0.9666666666666666
+     }
+    },
+    "definitions_art2": {
+     "article": {
+      "n": 16,
+      "recall@1": 0.25,
+      "recall@3": 0.375,
+      "recall@5": 0.375,
+      "mrr": 0.3125
+     },
+     "unit": {
+      "n": 16,
+      "recall@1": 0.125,
+      "recall@3": 0.25,
+      "recall@5": 0.25,
+      "mrr": 0.17708333333333334
+     }
+    }
+   },
+   "seconds_median": 0.285,
+   "records": [
+    {
+     "id": "q-001",
+     "chunk_ids": [
+      "structural:art-243:0",
+      "structural:art-279:0",
+      "structural:art-242:0",
+      "structural:art-234:0",
+      "structural:art-245:0"
+     ]
+    },
+    {
+     "id": "q-002",
+     "chunk_ids": [
+      "structural:art-354:0",
+      "structural:art-167:0",
+      "structural:art-172:0",
+      "structural:art-96:0",
+      "structural:art-170:0"
+     ]
+    },
+    {
+     "id": "q-003",
+     "chunk_ids": [
+      "structural:art-429:0",
+      "structural:art-431:0",
+      "structural:art-430:0",
+      "structural:art-419:0",
+      "structural:art-421:0"
+     ]
+    },
+    {
+     "id": "q-004",
+     "chunk_ids": [
+      "structural:art-9:0",
+      "structural:art-659:1",
+      "structural:art-6:0",
+      "structural:art-659:0",
+      "structural:art-127:0"
+     ]
+    },
+    {
+     "id": "q-005",
+     "chunk_ids": [
+      "structural:art-554:0",
+      "structural:art-559:0",
+      "structural:art-558:0",
+      "structural:art-553:0",
+      "structural:art-550:0"
+     ]
+    },
+    {
+     "id": "q-006",
+     "chunk_ids": [
+      "structural:art-490:0",
+      "structural:art-480:0",
+      "structural:art-489:0",
+      "structural:art-477:0",
+      "structural:art-486-a:0"
+     ]
+    },
+    {
+     "id": "q-007",
+     "chunk_ids": [
+      "structural:art-207:0",
+      "structural:art-665:0",
+      "structural:art-665:1",
+      "structural:art-205-a:0",
+      "structural:art-199:0"
+     ]
+    },
+    {
+     "id": "q-008",
+     "chunk_ids": [
+      "structural:art-440:0",
+      "structural:art-444:0",
+      "structural:art-443:0",
+      "structural:art-345:0",
+      "structural:art-545:0"
+     ]
+    },
+    {
+     "id": "q-009",
+     "chunk_ids": [
+      "structural:art-665:0",
+      "structural:art-207:0",
+      "structural:art-662:0",
+      "structural:art-665:1",
+      "structural:art-205:0"
+     ]
+    },
+    {
+     "id": "q-010",
+     "chunk_ids": [
+      "structural:art-570:0",
+      "structural:art-346:0",
+      "structural:art-138:1",
+      "structural:art-139:0",
+      "structural:art-344:0"
+     ]
+    },
+    {
+     "id": "q-011",
+     "chunk_ids": [
+      "structural:art-254:0",
+      "structural:art-252:0",
+      "structural:art-250:0",
+      "structural:art-251:0",
+      "structural:art-228:0"
+     ]
+    },
+    {
+     "id": "q-012",
+     "chunk_ids": [
+      "structural:art-280:0",
+      "structural:art-283:0",
+      "structural:art-243:0",
+      "structural:art-278:0",
+      "structural:art-279:0"
+     ]
+    },
+    {
+     "id": "q-013",
+     "chunk_ids": [
+      "structural:art-356:0",
+      "structural:art-436:0",
+      "structural:art-360:0",
+      "structural:art-582:0",
+      "structural:art-355:0"
+     ]
+    },
+    {
+     "id": "q-014",
+     "chunk_ids": [
+      "structural:art-115:0",
+      "structural:art-343:0",
+      "structural:art-344:0",
+      "structural:art-570:0",
+      "structural:art-323:0"
+     ]
+    },
+    {
+     "id": "q-015",
+     "chunk_ids": [
+      "structural:art-219:0",
+      "structural:art-292:0",
+      "structural:art-222:0",
+      "structural:art-290:0",
+      "structural:art-220:0"
+     ]
+    },
+    {
+     "id": "q-016",
+     "chunk_ids": [
+      "structural:art-583:0",
+      "structural:art-255:0",
+      "structural:art-595:0",
+      "structural:art-323:1",
+      "structural:art-323:0"
+     ]
+    },
+    {
+     "id": "q-017",
+     "chunk_ids": [
+      "structural:art-260:0",
+      "structural:art-91:0",
+      "structural:art-250:0",
+      "structural:art-587:0",
+      "structural:art-243:0"
+     ]
+    },
+    {
+     "id": "q-018",
+     "chunk_ids": [
+      "structural:art-244:0",
+      "structural:art-243:0",
+      "structural:art-613:0",
+      "structural:art-320:0",
+      "structural:art-228:0"
+     ]
+    },
+    {
+     "id": "q-019",
+     "chunk_ids": [
+      "structural:art-316:0",
+      "structural:art-302:0",
+      "structural:art-155:0",
+      "structural:art-304:0",
+      "structural:art-287:0"
+     ]
+    },
+    {
+     "id": "q-020",
+     "chunk_ids": [
+      "structural:art-651:0",
+      "structural:art-650:0",
+      "structural:art-649:0",
+      "structural:art-604:0",
+      "structural:art-613:0"
+     ]
+    },
+    {
+     "id": "q-021",
+     "chunk_ids": [
+      "structural:art-596:0",
+      "structural:art-324:0",
+      "structural:art-323:0",
+      "structural:art-323:1",
+      "structural:art-441:0"
+     ]
+    },
+    {
+     "id": "q-022",
+     "chunk_ids": [
+      "structural:art-438:0",
+      "structural:art-543:0",
+      "structural:art-587:0",
+      "structural:art-91:0",
+      "structural:art-250:0"
+     ]
+    },
+    {
+     "id": "q-023",
+     "chunk_ids": [
+      "structural:art-655-c:0",
+      "structural:art-655-c:2",
+      "structural:art-655-c:1",
+      "structural:art-2:4",
+      "structural:art-655-b:0"
+     ]
+    },
+    {
+     "id": "q-031",
+     "chunk_ids": [
+      "structural:art-607:0",
+      "structural:art-612:0",
+      "structural:art-611:0",
+      "structural:art-621:0",
+      "structural:art-618:0"
+     ]
+    },
+    {
+     "id": "q-032",
+     "chunk_ids": [
+      "structural:art-453:0",
+      "structural:art-627-a:2",
+      "structural:art-110:0",
+      "structural:art-486-a:0",
+      "structural:art-627-a:1"
+     ]
+    },
+    {
+     "id": "q-033",
+     "chunk_ids": [
+      "structural:art-254:0",
+      "structural:art-248:0",
+      "structural:art-96:0",
+      "structural:art-97:0",
+      "structural:art-249:0"
+     ]
+    },
+    {
+     "id": "q-034",
+     "chunk_ids": [
+      "structural:art-597:0",
+      "structural:art-245:0",
+      "structural:art-243:0",
+      "structural:art-254:0",
+      "structural:art-228:0"
+     ]
+    },
+    {
+     "id": "q-035",
+     "chunk_ids": [
+      "structural:art-127:0",
+      "structural:art-47:0",
+      "structural:art-294:0",
+      "structural:art-499:0",
+      "structural:art-500:0"
+     ]
+    },
+    {
+     "id": "q-036",
+     "chunk_ids": [
+      "structural:art-14:0",
+      "structural:art-486-a:1",
+      "structural:art-485:0",
+      "structural:art-485:1",
+      "structural:art-481:0"
+     ]
+    },
+    {
+     "id": "q-037",
+     "chunk_ids": [
+      "structural:art-328:0",
+      "structural:art-565:0",
+      "structural:art-342-a:0",
+      "structural:art-327:0",
+      "structural:art-318:0"
+     ]
+    },
+    {
+     "id": "q-038",
+     "chunk_ids": [
+      "structural:art-339:0",
+      "structural:art-582:0",
+      "structural:art-337:0",
+      "structural:art-565:0",
+      "structural:art-576:0"
+     ]
+    },
+    {
+     "id": "q-039",
+     "chunk_ids": [
+      "structural:art-167-c:0",
+      "structural:art-167-b:0",
+      "structural:art-166-a:0",
+      "structural:art-167:0",
+      "structural:art-166:1"
+     ]
+    },
+    {
+     "id": "q-040",
+     "chunk_ids": [
+      "structural:art-453:0",
+      "structural:art-451:0",
+      "structural:art-507:0",
+      "structural:art-480:0",
+      "structural:art-476:0"
+     ]
+    },
+    {
+     "id": "q-041",
+     "chunk_ids": [
+      "structural:art-422:0",
+      "structural:art-421:0",
+      "structural:art-256:0",
+      "structural:art-325:0",
+      "structural:art-587:0"
+     ]
+    },
+    {
+     "id": "q-042",
+     "chunk_ids": [
+      "structural:art-250:0",
+      "structural:art-253:0",
+      "structural:art-587:0",
+      "structural:art-91:0",
+      "structural:art-243:0"
+     ]
+    },
+    {
+     "id": "q-043",
+     "chunk_ids": [
+      "structural:art-324:0",
+      "structural:art-325:0",
+      "structural:art-288:0",
+      "structural:art-323:0",
+      "structural:art-271:0"
+     ]
+    },
+    {
+     "id": "q-044",
+     "chunk_ids": [
+      "structural:art-138:0",
+      "structural:art-6:0",
+      "structural:art-486-a:2",
+      "structural:art-138:1",
+      "structural:art-141:0"
+     ]
+    },
+    {
+     "id": "q-045",
+     "chunk_ids": [
+      "structural:art-324:0",
+      "structural:art-587:0",
+      "structural:art-655-f:0",
+      "structural:art-157:0",
+      "structural:art-596:0"
+     ]
+    },
+    {
+     "id": "q-046",
+     "chunk_ids": [
+      "structural:art-617:0",
+      "structural:art-613:0",
+      "structural:art-602:0",
+      "structural:art-618:0",
+      "structural:art-604:0"
+     ]
+    },
+    {
+     "id": "q-047",
+     "chunk_ids": [
+      "structural:art-663:0",
+      "structural:art-173:0",
+      "structural:art-175:0",
+      "structural:art-82:0",
+      "structural:art-671-c:0"
+     ]
+    },
+    {
+     "id": "q-048",
+     "chunk_ids": [
+      "structural:art-365:0",
+      "structural:art-369:0",
+      "structural:art-366:0",
+      "structural:art-362:0",
+      "structural:art-364:0"
+     ]
+    },
+    {
+     "id": "q-049",
+     "chunk_ids": [
+      "structural:art-421:0",
+      "structural:art-430:0",
+      "structural:art-408:0",
+      "structural:art-587:0",
+      "structural:art-71:0"
+     ]
+    },
+    {
+     "id": "q-050",
+     "chunk_ids": [
+      "structural:art-49:0",
+      "structural:art-88:0",
+      "structural:art-91:0",
+      "structural:art-90:0",
+      "structural:art-64:0"
+     ]
+    },
+    {
+     "id": "q-051",
+     "chunk_ids": [
+      "structural:art-377:0",
+      "structural:art-376:0",
+      "structural:art-375:0",
+      "structural:art-380:0",
+      "structural:art-587:0"
+     ]
+    },
+    {
+     "id": "q-052",
+     "chunk_ids": [
+      "structural:art-582:0",
+      "structural:art-581:0",
+      "structural:art-655-o:0",
+      "structural:art-580:0",
+      "structural:art-587:0"
+     ]
+    },
+    {
+     "id": "q-053",
+     "chunk_ids": [
+      "structural:art-391:0",
+      "structural:art-380:0",
+      "structural:art-408:0",
+      "structural:art-409:0",
+      "structural:art-377:0"
+     ]
+    },
+    {
+     "id": "q-061",
+     "chunk_ids": [
+      "structural:art-363:0",
+      "structural:art-365:0",
+      "structural:art-366:0",
+      "structural:art-364:0",
+      "structural:art-362:0"
+     ]
+    },
+    {
+     "id": "q-062",
+     "chunk_ids": [
+      "structural:art-307:0",
+      "structural:art-309:0",
+      "structural:art-308:0",
+      "structural:art-655-i:0",
+      "structural:art-671-c:0"
+     ]
+    },
+    {
+     "id": "q-063",
+     "chunk_ids": [
+      "structural:art-335:0",
+      "structural:art-334:0",
+      "structural:art-342-a:0",
+      "structural:art-341:0",
+      "structural:art-117:0"
+     ]
+    },
+    {
+     "id": "q-064",
+     "chunk_ids": [
+      "structural:art-186:0",
+      "structural:art-186:1",
+      "structural:art-184:0",
+      "structural:art-184:1",
+      "structural:art-185:0"
+     ]
+    },
+    {
+     "id": "q-065",
+     "chunk_ids": [
+      "structural:art-258:0",
+      "structural:art-267:0",
+      "structural:art-263:0",
+      "structural:art-228:0",
+      "structural:art-273:0"
+     ]
+    },
+    {
+     "id": "q-066",
+     "chunk_ids": [
+      "structural:art-560:0",
+      "structural:art-559:0",
+      "structural:art-109:1",
+      "structural:art-480:0",
+      "structural:art-174:0"
+     ]
+    },
+    {
+     "id": "q-067",
+     "chunk_ids": [
+      "structural:art-621:0",
+      "structural:art-620:0",
+      "structural:art-611:0",
+      "structural:art-599:0",
+      "structural:art-618:0"
+     ]
+    },
+    {
+     "id": "q-068",
+     "chunk_ids": [
+      "structural:art-629:1",
+      "structural:art-630:0",
+      "structural:art-346:0",
+      "structural:art-642:0",
+      "structural:art-629:0"
+     ]
+    },
+    {
+     "id": "q-069",
+     "chunk_ids": [
+      "structural:art-657:0",
+      "structural:art-324:0",
+      "structural:art-325:0",
+      "structural:art-316:0",
+      "structural:art-326:0"
+     ]
+    },
+    {
+     "id": "q-070",
+     "chunk_ids": [
+      "structural:art-648:0",
+      "structural:art-650:0",
+      "structural:art-649:0",
+      "structural:art-98:0",
+      "structural:art-109:2"
+     ]
+    },
+    {
+     "id": "q-071",
+     "chunk_ids": [
+      "structural:art-320:0",
+      "structural:art-465:0",
+      "structural:art-283:0",
+      "structural:art-474:0",
+      "structural:art-503:0"
+     ]
+    },
+    {
+     "id": "q-072",
+     "chunk_ids": [
+      "structural:art-376:0",
+      "structural:art-377:0",
+      "structural:art-382:0",
+      "structural:art-380:0",
+      "structural:art-381:0"
+     ]
+    },
+    {
+     "id": "q-073",
+     "chunk_ids": [
+      "structural:art-43:0",
+      "structural:art-353:0",
+      "structural:art-362:0",
+      "structural:art-436:0",
+      "structural:art-587:0"
+     ]
+    },
+    {
+     "id": "q-074",
+     "chunk_ids": [
+      "structural:art-166-a:0",
+      "structural:art-96-a:0",
+      "structural:art-167-c:0",
+      "structural:art-166-a:1",
+      "structural:art-166:1"
+     ]
+    },
+    {
+     "id": "q-075",
+     "chunk_ids": [
+      "structural:art-324:0",
+      "structural:art-325:0",
+      "structural:art-255:0",
+      "structural:art-256:0",
+      "structural:art-323:0"
+     ]
+    },
+    {
+     "id": "q-076",
+     "chunk_ids": [
+      "structural:art-275:0",
+      "structural:art-274:0",
+      "structural:art-273:0",
+      "structural:art-270:0",
+      "structural:art-267:0"
+     ]
+    },
+    {
+     "id": "q-077",
+     "chunk_ids": [
+      "structural:art-177:0",
+      "structural:art-178-a:0",
+      "structural:art-200:0",
+      "structural:art-205-a:0",
+      "structural:art-176:0"
+     ]
+    },
+    {
+     "id": "q-078",
+     "chunk_ids": [
+      "structural:art-449:0",
+      "structural:art-587:0",
+      "structural:art-438:0",
+      "structural:art-543:0",
+      "structural:art-545:0"
+     ]
+    },
+    {
+     "id": "q-079",
+     "chunk_ids": [
+      "structural:art-223:0",
+      "structural:art-222:0",
+      "structural:art-565:0",
+      "structural:art-655-o:0",
+      "structural:art-533:0"
+     ]
+    },
+    {
+     "id": "q-080",
+     "chunk_ids": [
+      "structural:art-338:0",
+      "structural:art-565:0",
+      "structural:art-671-c:0",
+      "structural:art-141:0",
+      "structural:art-316:0"
+     ]
+    },
+    {
+     "id": "q-081",
+     "chunk_ids": [
+      "structural:art-88:0",
+      "structural:art-91:0",
+      "structural:art-90:0",
+      "structural:art-64:0",
+      "structural:art-89:1"
+     ]
+    },
+    {
+     "id": "q-082",
+     "chunk_ids": [
+      "structural:art-178-a:0",
+      "structural:art-205-a:0",
+      "structural:art-177:0",
+      "structural:art-207:0",
+      "structural:art-201:0"
+     ]
+    },
+    {
+     "id": "q-083",
+     "chunk_ids": [
+      "structural:art-394:0",
+      "structural:art-85:0",
+      "structural:art-119:0",
+      "structural:art-84:0",
+      "structural:art-435:0"
+     ]
+    },
+    {
+     "id": "q-084",
+     "chunk_ids": [
+      "structural:art-276:0",
+      "structural:art-271:0",
+      "structural:art-267:0",
+      "structural:art-274:0",
+      "structural:art-268:0"
+     ]
+    },
+    {
+     "id": "q-091",
+     "chunk_ids": [
+      "structural:art-593:0",
+      "structural:art-249:0",
+      "structural:art-254:0",
+      "structural:art-243:0",
+      "structural:art-255:0"
+     ]
+    },
+    {
+     "id": "q-092",
+     "chunk_ids": [
+      "structural:art-41:0",
+      "structural:art-622:0",
+      "structural:art-106:0",
+      "structural:art-121:0",
+      "structural:art-640:0"
+     ]
+    },
+    {
+     "id": "q-093",
+     "chunk_ids": [
+      "structural:art-2:7",
+      "structural:art-233:0",
+      "structural:art-2:6",
+      "structural:art-30:0",
+      "structural:art-511:0"
+     ]
+    },
+    {
+     "id": "q-094",
+     "chunk_ids": [
+      "structural:art-167:0",
+      "structural:art-2:1",
+      "structural:art-172-a:0",
+      "structural:art-170:0",
+      "structural:art-166:1"
+     ]
+    },
+    {
+     "id": "q-095",
+     "chunk_ids": [
+      "structural:art-655-h:0",
+      "structural:art-304:0",
+      "structural:art-655-n:0",
+      "structural:art-655-x:1",
+      "structural:art-655-g:1"
+     ]
+    },
+    {
+     "id": "q-096",
+     "chunk_ids": [
+      "structural:art-515:0",
+      "structural:art-522:0",
+      "structural:art-526:0",
+      "structural:art-518:0",
+      "structural:art-524:0"
+     ]
+    },
+    {
+     "id": "q-097",
+     "chunk_ids": [
+      "structural:art-550:0",
+      "structural:art-558:0",
+      "structural:art-554:0",
+      "structural:art-553:0",
+      "structural:art-556:0"
+     ]
+    },
+    {
+     "id": "q-098",
+     "chunk_ids": [
+      "structural:art-473:0",
+      "structural:art-529:0",
+      "structural:art-235:0",
+      "structural:art-247:0",
+      "structural:art-465:0"
+     ]
+    },
+    {
+     "id": "q-099",
+     "chunk_ids": [
+      "structural:art-2:2",
+      "structural:art-655-i:0",
+      "structural:art-655-p:0",
+      "structural:art-655-o:0",
+      "structural:art-655-q:0"
+     ]
+    },
+    {
+     "id": "q-100",
+     "chunk_ids": [
+      "structural:art-2:1",
+      "structural:art-167:0",
+      "structural:art-160:0",
+      "structural:art-104:0",
+      "structural:art-49:0"
+     ]
+    },
+    {
+     "id": "q-101",
+     "chunk_ids": [
+      "structural:art-2:2",
+      "structural:art-304:0",
+      "structural:art-655-i:0",
+      "structural:art-2:1",
+      "structural:art-2:7"
+     ]
+    },
+    {
+     "id": "q-102",
+     "chunk_ids": [
+      "structural:art-290:0",
+      "structural:art-109:0",
+      "structural:art-292:0",
+      "structural:art-294:1",
+      "structural:art-294:0"
+     ]
+    },
+    {
+     "id": "q-103",
+     "chunk_ids": [
+      "structural:art-149-a:0",
+      "structural:art-2:7",
+      "structural:art-511:0",
+      "structural:art-149:0",
+      "structural:art-2:0"
+     ]
+    },
+    {
+     "id": "q-104",
+     "chunk_ids": [
+      "structural:art-327:0",
+      "structural:art-342-a:0",
+      "structural:art-634:0",
+      "structural:art-293:0",
+      "structural:art-575:0"
+     ]
+    },
+    {
+     "id": "q-105",
+     "chunk_ids": [
+      "structural:art-148:0",
+      "structural:art-247:0",
+      "structural:art-150:0",
+      "structural:art-467:0",
+      "structural:art-151:0"
+     ]
+    },
+    {
+     "id": "q-106",
+     "chunk_ids": [
+      "structural:art-25:0",
+      "structural:art-25:1",
+      "structural:art-27:0",
+      "structural:art-21:0",
+      "structural:art-9:0"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hybrid",
+   "overlay": "config/ablations/hybrid.yaml",
+   "config_hash": "1f154d92b70d",
+   "mode": "hybrid",
+   "chunking": "structural",
+   "k_candidates": 20,
+   "rerank_max_length": null,
+   "metrics": {
+    "all": {
+     "article": {
+      "n": 86,
+      "recall@1": 0.5445736434108528,
+      "recall@3": 0.7403100775193798,
+      "recall@5": 0.8100775193798451,
+      "mrr": 0.6986434108527132
+     },
+     "unit": {
+      "n": 86,
+      "recall@1": 0.5337209302325582,
+      "recall@3": 0.7186046511627907,
+      "recall@5": 0.7883720930232557,
+      "mrr": 0.6792635658914729
+     }
+    },
+    "factual_single": {
+     "article": {
+      "n": 46,
+      "recall@1": 0.5652173913043478,
+      "recall@3": 0.717391304347826,
+      "recall@5": 0.782608695652174,
+      "mrr": 0.6539855072463768
+     },
+     "unit": {
+      "n": 46,
+      "recall@1": 0.5434782608695652,
+      "recall@3": 0.6739130434782609,
+      "recall@5": 0.7391304347826086,
+      "mrr": 0.6177536231884059
+     }
+    },
+    "multi_article": {
+     "article": {
+      "n": 20,
+      "recall@1": 0.24166666666666664,
+      "recall@3": 0.5333333333333333,
+      "recall@5": 0.6833333333333333,
+      "mrr": 0.6083333333333333
+     },
+     "unit": {
+      "n": 20,
+      "recall@1": 0.24500000000000002,
+      "recall@3": 0.54,
+      "recall@5": 0.6900000000000001,
+      "mrr": 0.6083333333333333
+     }
+    },
+    "deadline_or_value": {
+     "article": {
+      "n": 20,
+      "recall@1": 0.8,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 0.8916666666666666
+     },
+     "unit": {
+      "n": 20,
+      "recall@1": 0.8,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 0.8916666666666666
+     }
+    },
+    "definitions_art2": {
+     "article": {
+      "n": 16,
+      "recall@1": 0.3125,
+      "recall@3": 0.5,
+      "recall@5": 0.5,
+      "mrr": 0.40625
+     },
+     "unit": {
+      "n": 16,
+      "recall@1": 0.25,
+      "recall@3": 0.375,
+      "recall@5": 0.375,
+      "mrr": 0.3020833333333333
+     }
+    }
+   },
+   "seconds_median": 0.296,
+   "records": [
+    {
+     "id": "q-001",
+     "chunk_ids": [
+      "structural:art-243:0",
+      "structural:art-279:0",
+      "structural:art-242:0",
+      "structural:art-234:0",
+      "structural:art-465:0"
+     ]
+    },
+    {
+     "id": "q-002",
+     "chunk_ids": [
+      "structural:art-354:0",
+      "structural:art-167:0",
+      "structural:art-172:0",
+      "structural:art-96:0",
+      "structural:art-170:0"
+     ]
+    },
+    {
+     "id": "q-003",
+     "chunk_ids": [
+      "structural:art-429:0",
+      "structural:art-430:0",
+      "structural:art-420:0",
+      "structural:art-431:0",
+      "structural:art-421:0"
+     ]
+    },
+    {
+     "id": "q-004",
+     "chunk_ids": [
+      "structural:art-9:0",
+      "structural:art-6:0",
+      "structural:art-8:0",
+      "structural:art-659:1",
+      "structural:art-138:0"
+     ]
+    },
+    {
+     "id": "q-005",
+     "chunk_ids": [
+      "structural:art-554:0",
+      "structural:art-553:0",
+      "structural:art-558:0",
+      "structural:art-550:0",
+      "structural:art-559:0"
+     ]
+    },
+    {
+     "id": "q-006",
+     "chunk_ids": [
+      "structural:art-490:0",
+      "structural:art-480:0",
+      "structural:art-467:0",
+      "structural:art-489:0",
+      "structural:art-454:0"
+     ]
+    },
+    {
+     "id": "q-007",
+     "chunk_ids": [
+      "structural:art-207:0",
+      "structural:art-665:0",
+      "structural:art-665:1",
+      "structural:art-662:0",
+      "structural:art-219:0"
+     ]
+    },
+    {
+     "id": "q-008",
+     "chunk_ids": [
+      "structural:art-440:0",
+      "structural:art-443:0",
+      "structural:art-444:0",
+      "structural:art-441:0",
+      "structural:art-345:0"
+     ]
+    },
+    {
+     "id": "q-009",
+     "chunk_ids": [
+      "structural:art-207:0",
+      "structural:art-665:0",
+      "structural:art-662:0",
+      "structural:art-665:1",
+      "structural:art-205:0"
+     ]
+    },
+    {
+     "id": "q-010",
+     "chunk_ids": [
+      "structural:art-343:0",
+      "structural:art-570:0",
+      "structural:art-115:0",
+      "structural:art-346:0",
+      "structural:art-138:1"
+     ]
+    },
+    {
+     "id": "q-011",
+     "chunk_ids": [
+      "structural:art-252:0",
+      "structural:art-254:0",
+      "structural:art-250:0",
+      "structural:art-248:0",
+      "structural:art-251:0"
+     ]
+    },
+    {
+     "id": "q-012",
+     "chunk_ids": [
+      "structural:art-283:0",
+      "structural:art-247:0",
+      "structural:art-280:0",
+      "structural:art-582:0",
+      "structural:art-529:0"
+     ]
+    },
+    {
+     "id": "q-013",
+     "chunk_ids": [
+      "structural:art-636:0",
+      "structural:art-356:0",
+      "structural:art-142:0",
+      "structural:art-436:0",
+      "structural:art-434:0"
+     ]
+    },
+    {
+     "id": "q-014",
+     "chunk_ids": [
+      "structural:art-115:0",
+      "structural:art-343:0",
+      "structural:art-344:0",
+      "structural:art-570:0",
+      "structural:art-109:0"
+     ]
+    },
+    {
+     "id": "q-015",
+     "chunk_ids": [
+      "structural:art-219:0",
+      "structural:art-292:0",
+      "structural:art-290:0",
+      "structural:art-220:0",
+      "structural:art-222:0"
+     ]
+    },
+    {
+     "id": "q-016",
+     "chunk_ids": [
+      "structural:art-583:0",
+      "structural:art-595:0",
+      "structural:art-255:0",
+      "structural:art-323:1",
+      "structural:art-247:0"
+     ]
+    },
+    {
+     "id": "q-017",
+     "chunk_ids": [
+      "structural:art-260:0",
+      "structural:art-285:0",
+      "structural:art-271:0",
+      "structural:art-243:0",
+      "structural:art-91:0"
+     ]
+    },
+    {
+     "id": "q-018",
+     "chunk_ids": [
+      "structural:art-244:0",
+      "structural:art-243:0",
+      "structural:art-613:0",
+      "structural:art-585:0",
+      "structural:art-247:0"
+     ]
+    },
+    {
+     "id": "q-019",
+     "chunk_ids": [
+      "structural:art-316:0",
+      "structural:art-302:0",
+      "structural:art-304:0",
+      "structural:art-155:0",
+      "structural:art-287:0"
+     ]
+    },
+    {
+     "id": "q-020",
+     "chunk_ids": [
+      "structural:art-649:0",
+      "structural:art-650:0",
+      "structural:art-651:0",
+      "structural:art-648:0",
+      "structural:art-102:0"
+     ]
+    },
+    {
+     "id": "q-021",
+     "chunk_ids": [
+      "structural:art-596:0",
+      "structural:art-583:0",
+      "structural:art-504:0",
+      "structural:art-323:0",
+      "structural:art-324:0"
+     ]
+    },
+    {
+     "id": "q-022",
+     "chunk_ids": [
+      "structural:art-438:0",
+      "structural:art-543:0",
+      "structural:art-587:0",
+      "structural:art-437:0",
+      "structural:art-91:0"
+     ]
+    },
+    {
+     "id": "q-023",
+     "chunk_ids": [
+      "structural:art-655-c:0",
+      "structural:art-655-c:2",
+      "structural:art-655-c:1",
+      "structural:art-2:4",
+      "structural:art-655-b:0"
+     ]
+    },
+    {
+     "id": "q-031",
+     "chunk_ids": [
+      "structural:art-602:0",
+      "structural:art-607:0",
+      "structural:art-611:0",
+      "structural:art-621:0",
+      "structural:art-606:0"
+     ]
+    },
+    {
+     "id": "q-032",
+     "chunk_ids": [
+      "structural:art-453:0",
+      "structural:art-325:0",
+      "structural:art-627-a:2",
+      "structural:art-627-a:1",
+      "structural:art-110:0"
+     ]
+    },
+    {
+     "id": "q-033",
+     "chunk_ids": [
+      "structural:art-248:0",
+      "structural:art-254:0",
+      "structural:art-249:0",
+      "structural:art-96:0",
+      "structural:art-250:0"
+     ]
+    },
+    {
+     "id": "q-034",
+     "chunk_ids": [
+      "structural:art-597:0",
+      "structural:art-254:0",
+      "structural:art-245:0",
+      "structural:art-368:0",
+      "structural:art-250:0"
+     ]
+    },
+    {
+     "id": "q-035",
+     "chunk_ids": [
+      "structural:art-127:0",
+      "structural:art-47:0",
+      "structural:art-149:0",
+      "structural:art-499:0",
+      "structural:art-294:0"
+     ]
+    },
+    {
+     "id": "q-036",
+     "chunk_ids": [
+      "structural:art-14:0",
+      "structural:art-485:0",
+      "structural:art-506:0",
+      "structural:art-486-a:1",
+      "structural:art-485:1"
+     ]
+    },
+    {
+     "id": "q-037",
+     "chunk_ids": [
+      "structural:art-328:0",
+      "structural:art-342-a:0",
+      "structural:art-327:0",
+      "structural:art-565:0",
+      "structural:art-2:2"
+     ]
+    },
+    {
+     "id": "q-038",
+     "chunk_ids": [
+      "structural:art-339:0",
+      "structural:art-337:0",
+      "structural:art-582:0",
+      "structural:art-338:0",
+      "structural:art-656:0"
+     ]
+    },
+    {
+     "id": "q-039",
+     "chunk_ids": [
+      "structural:art-167-c:0",
+      "structural:art-167-b:0",
+      "structural:art-166:1",
+      "structural:art-166-a:0",
+      "structural:art-167:0"
+     ]
+    },
+    {
+     "id": "q-040",
+     "chunk_ids": [
+      "structural:art-480:0",
+      "structural:art-453:0",
+      "structural:art-25:0",
+      "structural:art-451:0",
+      "structural:art-292:0"
+     ]
+    },
+    {
+     "id": "q-041",
+     "chunk_ids": [
+      "structural:art-422:0",
+      "structural:art-421:0",
+      "structural:art-325:0",
+      "structural:art-423:0",
+      "structural:art-256:0"
+     ]
+    },
+    {
+     "id": "q-042",
+     "chunk_ids": [
+      "structural:art-250:0",
+      "structural:art-253:0",
+      "structural:art-252:0",
+      "structural:art-257:0",
+      "structural:art-91:0"
+     ]
+    },
+    {
+     "id": "q-043",
+     "chunk_ids": [
+      "structural:art-288:0",
+      "structural:art-324:0",
+      "structural:art-325:0",
+      "structural:art-141:0",
+      "structural:art-268:0"
+     ]
+    },
+    {
+     "id": "q-044",
+     "chunk_ids": [
+      "structural:art-138:0",
+      "structural:art-138:1",
+      "structural:art-139:0",
+      "structural:art-6:0",
+      "structural:art-346:0"
+     ]
+    },
+    {
+     "id": "q-045",
+     "chunk_ids": [
+      "structural:art-324:0",
+      "structural:art-2:2",
+      "structural:art-655-h:0",
+      "structural:art-325:0",
+      "structural:art-655-f:0"
+     ]
+    },
+    {
+     "id": "q-046",
+     "chunk_ids": [
+      "structural:art-617:0",
+      "structural:art-613:0",
+      "structural:art-612:0",
+      "structural:art-602:0",
+      "structural:art-618:0"
+     ]
+    },
+    {
+     "id": "q-047",
+     "chunk_ids": [
+      "structural:art-663:0",
+      "structural:art-173:0",
+      "structural:art-175:0",
+      "structural:art-627-a:1",
+      "structural:art-671-c:0"
+     ]
+    },
+    {
+     "id": "q-048",
+     "chunk_ids": [
+      "structural:art-365:0",
+      "structural:art-369:0",
+      "structural:art-366:0",
+      "structural:art-364:0",
+      "structural:art-362:0"
+     ]
+    },
+    {
+     "id": "q-049",
+     "chunk_ids": [
+      "structural:art-421:0",
+      "structural:art-430:0",
+      "structural:art-423:0",
+      "structural:art-408:0",
+      "structural:art-420:0"
+     ]
+    },
+    {
+     "id": "q-050",
+     "chunk_ids": [
+      "structural:art-49:0",
+      "structural:art-30:0",
+      "structural:art-465:0",
+      "structural:art-88:0",
+      "structural:art-91:0"
+     ]
+    },
+    {
+     "id": "q-051",
+     "chunk_ids": [
+      "structural:art-377:0",
+      "structural:art-376:0",
+      "structural:art-382:0",
+      "structural:art-380:0",
+      "structural:art-371:0"
+     ]
+    },
+    {
+     "id": "q-052",
+     "chunk_ids": [
+      "structural:art-582:0",
+      "structural:art-580:0",
+      "structural:art-581:0",
+      "structural:art-564:0",
+      "structural:art-655-o:0"
+     ]
+    },
+    {
+     "id": "q-053",
+     "chunk_ids": [
+      "structural:art-391:0",
+      "structural:art-371:0",
+      "structural:art-380:0",
+      "structural:art-387:0",
+      "structural:art-127:0"
+     ]
+    },
+    {
+     "id": "q-061",
+     "chunk_ids": [
+      "structural:art-363:0",
+      "structural:art-365:0",
+      "structural:art-366:0",
+      "structural:art-362:0",
+      "structural:art-364:0"
+     ]
+    },
+    {
+     "id": "q-062",
+     "chunk_ids": [
+      "structural:art-307:0",
+      "structural:art-308:0",
+      "structural:art-309:0",
+      "structural:art-2:2",
+      "structural:art-655-i:0"
+     ]
+    },
+    {
+     "id": "q-063",
+     "chunk_ids": [
+      "structural:art-335:0",
+      "structural:art-342-a:0",
+      "structural:art-334:0",
+      "structural:art-339:0",
+      "structural:art-327:0"
+     ]
+    },
+    {
+     "id": "q-064",
+     "chunk_ids": [
+      "structural:art-186:0",
+      "structural:art-184:0",
+      "structural:art-186:1",
+      "structural:art-184:1",
+      "structural:art-185:0"
+     ]
+    },
+    {
+     "id": "q-065",
+     "chunk_ids": [
+      "structural:art-263:0",
+      "structural:art-267:0",
+      "structural:art-258:0",
+      "structural:art-279:0",
+      "structural:art-271:0"
+     ]
+    },
+    {
+     "id": "q-066",
+     "chunk_ids": [
+      "structural:art-560:0",
+      "structural:art-109:1",
+      "structural:art-557:0",
+      "structural:art-559:0",
+      "structural:art-558:0"
+     ]
+    },
+    {
+     "id": "q-067",
+     "chunk_ids": [
+      "structural:art-621:0",
+      "structural:art-649:0",
+      "structural:art-618:0",
+      "structural:art-620:0",
+      "structural:art-611:0"
+     ]
+    },
+    {
+     "id": "q-068",
+     "chunk_ids": [
+      "structural:art-629:1",
+      "structural:art-630:0",
+      "structural:art-628:0",
+      "structural:art-629:0",
+      "structural:art-631:0"
+     ]
+    },
+    {
+     "id": "q-069",
+     "chunk_ids": [
+      "structural:art-657:0",
+      "structural:art-324:0",
+      "structural:art-631:0",
+      "structural:art-668:1",
+      "structural:art-325:0"
+     ]
+    },
+    {
+     "id": "q-070",
+     "chunk_ids": [
+      "structural:art-648:0",
+      "structural:art-109:0",
+      "structural:art-109:2",
+      "structural:art-650:0",
+      "structural:art-109:1"
+     ]
+    },
+    {
+     "id": "q-071",
+     "chunk_ids": [
+      "structural:art-320:0",
+      "structural:art-465:0",
+      "structural:art-247:0",
+      "structural:art-474:0",
+      "structural:art-283:0"
+     ]
+    },
+    {
+     "id": "q-072",
+     "chunk_ids": [
+      "structural:art-376:0",
+      "structural:art-377:0",
+      "structural:art-382:0",
+      "structural:art-380:0",
+      "structural:art-371:0"
+     ]
+    },
+    {
+     "id": "q-073",
+     "chunk_ids": [
+      "structural:art-43:0",
+      "structural:art-353:0",
+      "structural:art-355:0",
+      "structural:art-436:0",
+      "structural:art-362:0"
+     ]
+    },
+    {
+     "id": "q-074",
+     "chunk_ids": [
+      "structural:art-96-a:0",
+      "structural:art-166-a:0",
+      "structural:art-167:0",
+      "structural:art-166:1",
+      "structural:art-167-c:0"
+     ]
+    },
+    {
+     "id": "q-075",
+     "chunk_ids": [
+      "structural:art-325:0",
+      "structural:art-324:0",
+      "structural:art-257:0",
+      "structural:art-255:0",
+      "structural:art-504:0"
+     ]
+    },
+    {
+     "id": "q-076",
+     "chunk_ids": [
+      "structural:art-274:0",
+      "structural:art-275:0",
+      "structural:art-273:0",
+      "structural:art-267:0",
+      "structural:art-270:0"
+     ]
+    },
+    {
+     "id": "q-077",
+     "chunk_ids": [
+      "structural:art-177:0",
+      "structural:art-200:0",
+      "structural:art-178-a:0",
+      "structural:art-176:0",
+      "structural:art-205-a:0"
+     ]
+    },
+    {
+     "id": "q-078",
+     "chunk_ids": [
+      "structural:art-449:0",
+      "structural:art-371:0",
+      "structural:art-587:0",
+      "structural:art-438:0",
+      "structural:art-671-b:0"
+     ]
+    },
+    {
+     "id": "q-079",
+     "chunk_ids": [
+      "structural:art-223:0",
+      "structural:art-222:0",
+      "structural:art-224:0",
+      "structural:art-231:0",
+      "structural:art-565:0"
+     ]
+    },
+    {
+     "id": "q-080",
+     "chunk_ids": [
+      "structural:art-338:0",
+      "structural:art-565:0",
+      "structural:art-660:0",
+      "structural:art-337:0",
+      "structural:art-671-c:0"
+     ]
+    },
+    {
+     "id": "q-081",
+     "chunk_ids": [
+      "structural:art-88:0",
+      "structural:art-91:0",
+      "structural:art-64:0",
+      "structural:art-90:0",
+      "structural:art-96:0"
+     ]
+    },
+    {
+     "id": "q-082",
+     "chunk_ids": [
+      "structural:art-178-a:0",
+      "structural:art-177:0",
+      "structural:art-205-a:0",
+      "structural:art-207:0",
+      "structural:art-205:0"
+     ]
+    },
+    {
+     "id": "q-083",
+     "chunk_ids": [
+      "structural:art-140:0",
+      "structural:art-394:0",
+      "structural:art-119:0",
+      "structural:art-117:0",
+      "structural:art-85:0"
+     ]
+    },
+    {
+     "id": "q-084",
+     "chunk_ids": [
+      "structural:art-271:0",
+      "structural:art-276:0",
+      "structural:art-267:0",
+      "structural:art-263:0",
+      "structural:art-274:0"
+     ]
+    },
+    {
+     "id": "q-091",
+     "chunk_ids": [
+      "structural:art-593:0",
+      "structural:art-117:0",
+      "structural:art-255:0",
+      "structural:art-249:0",
+      "structural:art-586:0"
+     ]
+    },
+    {
+     "id": "q-092",
+     "chunk_ids": [
+      "structural:art-2:8",
+      "structural:art-41:0",
+      "structural:art-1:0",
+      "structural:art-622:0",
+      "structural:art-106:0"
+     ]
+    },
+    {
+     "id": "q-093",
+     "chunk_ids": [
+      "structural:art-233:0",
+      "structural:art-2:7",
+      "structural:art-2:6",
+      "structural:art-659:1",
+      "structural:art-2:0"
+     ]
+    },
+    {
+     "id": "q-094",
+     "chunk_ids": [
+      "structural:art-2:1",
+      "structural:art-167:0",
+      "structural:art-166:1",
+      "structural:art-170:0",
+      "structural:art-166:0"
+     ]
+    },
+    {
+     "id": "q-095",
+     "chunk_ids": [
+      "structural:art-655-x:1",
+      "structural:art-655-h:0",
+      "structural:art-655-x:0",
+      "structural:art-304:0",
+      "structural:art-655-n:0"
+     ]
+    },
+    {
+     "id": "q-096",
+     "chunk_ids": [
+      "structural:art-515:0",
+      "structural:art-526:0",
+      "structural:art-522:0",
+      "structural:art-518:0",
+      "structural:art-521:0"
+     ]
+    },
+    {
+     "id": "q-097",
+     "chunk_ids": [
+      "structural:art-550:0",
+      "structural:art-554:0",
+      "structural:art-558:0",
+      "structural:art-556:0",
+      "structural:art-553:0"
+     ]
+    },
+    {
+     "id": "q-098",
+     "chunk_ids": [
+      "structural:art-248:0",
+      "structural:art-473:0",
+      "structural:art-235:0",
+      "structural:art-255:0",
+      "structural:art-252:0"
+     ]
+    },
+    {
+     "id": "q-099",
+     "chunk_ids": [
+      "structural:art-2:2",
+      "structural:art-655-i:0",
+      "structural:art-255:0",
+      "structural:art-655-o:0",
+      "structural:art-655-p:0"
+     ]
+    },
+    {
+     "id": "q-100",
+     "chunk_ids": [
+      "structural:art-2:1",
+      "structural:art-167:0",
+      "structural:art-166:0",
+      "structural:art-166:1",
+      "structural:art-170:0"
+     ]
+    },
+    {
+     "id": "q-101",
+     "chunk_ids": [
+      "structural:art-2:2",
+      "structural:art-304:0",
+      "structural:art-303:0",
+      "structural:art-655-i:0",
+      "structural:art-255:0"
+     ]
+    },
+    {
+     "id": "q-102",
+     "chunk_ids": [
+      "structural:art-302:0",
+      "structural:art-290:0",
+      "structural:art-109:0",
+      "structural:art-104:0",
+      "structural:art-292:0"
+     ]
+    },
+    {
+     "id": "q-103",
+     "chunk_ids": [
+      "structural:art-149-a:0",
+      "structural:art-2:7",
+      "structural:art-233:0",
+      "structural:art-2:0",
+      "structural:art-511:0"
+     ]
+    },
+    {
+     "id": "q-104",
+     "chunk_ids": [
+      "structural:art-327:0",
+      "structural:art-2:2",
+      "structural:art-172-a:0",
+      "structural:art-342-a:0",
+      "structural:art-292:0"
+     ]
+    },
+    {
+     "id": "q-105",
+     "chunk_ids": [
+      "structural:art-148:0",
+      "structural:art-294:1",
+      "structural:art-247:0",
+      "structural:art-294:0",
+      "structural:art-150:0"
+     ]
+    },
+    {
+     "id": "q-106",
+     "chunk_ids": [
+      "structural:art-25:0",
+      "structural:art-25:1",
+      "structural:art-21:0",
+      "structural:art-96:0",
+      "structural:art-27:0"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hybrid_rerank",
+   "overlay": "config/ablations/hybrid_rerank.yaml",
+   "config_hash": "fd0488cff3b0",
+   "mode": "hybrid+rerank",
+   "chunking": "structural",
+   "k_candidates": 20,
+   "rerank_max_length": 2048,
+   "metrics": {
+    "all": {
+     "article": {
+      "n": 86,
+      "recall@1": 0.7015503875968992,
+      "recall@3": 0.8740310077519381,
+      "recall@5": 0.9089147286821706,
+      "mrr": 0.8463178294573643,
+      "pool_recall@20": 0.9302325581395349
+     },
+     "unit": {
+      "n": 86,
+      "recall@1": 0.6655038759689923,
+      "recall@3": 0.863953488372093,
+      "recall@5": 0.9104651162790698,
+      "mrr": 0.825968992248062,
+      "pool_recall@20": 0.9302325581395349
+     }
+    },
+    "factual_single": {
+     "article": {
+      "n": 46,
+      "recall@1": 0.8043478260869565,
+      "recall@3": 0.8695652173913043,
+      "recall@5": 0.8913043478260869,
+      "mrr": 0.8340579710144927,
+      "pool_recall@20": 0.9130434782608695
+     },
+     "unit": {
+      "n": 46,
+      "recall@1": 0.7391304347826086,
+      "recall@3": 0.8478260869565217,
+      "recall@5": 0.8913043478260869,
+      "mrr": 0.7960144927536232,
+      "pool_recall@20": 0.9130434782608695
+     }
+    },
+    "multi_article": {
+     "article": {
+      "n": 20,
+      "recall@1": 0.31666666666666665,
+      "recall@3": 0.7583333333333333,
+      "recall@5": 0.8583333333333334,
+      "mrr": 0.7958333333333333,
+      "pool_recall@20": 0.9
+     },
+     "unit": {
+      "n": 20,
+      "recall@1": 0.31166666666666665,
+      "recall@3": 0.765,
+      "recall@5": 0.865,
+      "mrr": 0.7958333333333333,
+      "pool_recall@20": 0.9
+     }
+    },
+    "deadline_or_value": {
+     "article": {
+      "n": 20,
+      "recall@1": 0.85,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 0.925,
+      "pool_recall@20": 1.0
+     },
+     "unit": {
+      "n": 20,
+      "recall@1": 0.85,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 0.925,
+      "pool_recall@20": 1.0
+     }
+    },
+    "definitions_art2": {
+     "article": {
+      "n": 16,
+      "recall@1": 0.625,
+      "recall@3": 0.6875,
+      "recall@5": 0.75,
+      "mrr": 0.6583333333333333,
+      "pool_recall@20": 0.8125
+     },
+     "unit": {
+      "n": 16,
+      "recall@1": 0.4375,
+      "recall@3": 0.625,
+      "recall@5": 0.75,
+      "mrr": 0.5489583333333333,
+      "pool_recall@20": 0.8125
+     }
+    }
+   },
+   "seconds_median": 0.301,
+   "records": [
+    {
+     "id": "q-001",
+     "chunk_ids": [
+      "structural:art-279:0",
+      "structural:art-278:0",
+      "structural:art-234:0",
+      "structural:art-243:0",
+      "structural:art-242:0"
+     ]
+    },
+    {
+     "id": "q-002",
+     "chunk_ids": [
+      "structural:art-354:0",
+      "structural:art-172:0",
+      "structural:art-96:0",
+      "structural:art-170:0",
+      "structural:art-96:1"
+     ]
+    },
+    {
+     "id": "q-003",
+     "chunk_ids": [
+      "structural:art-429:0",
+      "structural:art-398:0",
+      "structural:art-423:0",
+      "structural:art-383:0",
+      "structural:art-430:0"
+     ]
+    },
+    {
+     "id": "q-004",
+     "chunk_ids": [
+      "structural:art-9:0",
+      "structural:art-633:0",
+      "structural:art-8:0",
+      "structural:art-6:0",
+      "structural:art-138:1"
+     ]
+    },
+    {
+     "id": "q-005",
+     "chunk_ids": [
+      "structural:art-554:0",
+      "structural:art-559:0",
+      "structural:art-553:0",
+      "structural:art-193:0",
+      "structural:art-2:1"
+     ]
+    },
+    {
+     "id": "q-006",
+     "chunk_ids": [
+      "structural:art-490:0",
+      "structural:art-486-a:0",
+      "structural:art-480:0",
+      "structural:art-489:0",
+      "structural:art-457:0"
+     ]
+    },
+    {
+     "id": "q-007",
+     "chunk_ids": [
+      "structural:art-207:0",
+      "structural:art-665:0",
+      "structural:art-665:1",
+      "structural:art-186:0",
+      "structural:art-177:1"
+     ]
+    },
+    {
+     "id": "q-008",
+     "chunk_ids": [
+      "structural:art-440:0",
+      "structural:art-443:0",
+      "structural:art-441:0",
+      "structural:art-325:0",
+      "structural:art-545:0"
+     ]
+    },
+    {
+     "id": "q-009",
+     "chunk_ids": [
+      "structural:art-662:0",
+      "structural:art-665:0",
+      "structural:art-207:0",
+      "structural:art-205:0",
+      "structural:art-665:1"
+     ]
+    },
+    {
+     "id": "q-010",
+     "chunk_ids": [
+      "structural:art-346:0",
+      "structural:art-138:0",
+      "structural:art-343:0",
+      "structural:art-299:0",
+      "structural:art-138:1"
+     ]
+    },
+    {
+     "id": "q-011",
+     "chunk_ids": [
+      "structural:art-252:0",
+      "structural:art-250:0",
+      "structural:art-257:0",
+      "structural:art-254:0",
+      "structural:art-591:0"
+     ]
+    },
+    {
+     "id": "q-012",
+     "chunk_ids": [
+      "structural:art-278:0",
+      "structural:art-280:0",
+      "structural:art-582:0",
+      "structural:art-283:0",
+      "structural:art-323:1"
+     ]
+    },
+    {
+     "id": "q-013",
+     "chunk_ids": [
+      "structural:art-140:0",
+      "structural:art-360:0",
+      "structural:art-436:0",
+      "structural:art-142:0",
+      "structural:art-582:0"
+     ]
+    },
+    {
+     "id": "q-014",
+     "chunk_ids": [
+      "structural:art-344:0",
+      "structural:art-115:0",
+      "structural:art-343:0",
+      "structural:art-440:0",
+      "structural:art-323:0"
+     ]
+    },
+    {
+     "id": "q-015",
+     "chunk_ids": [
+      "structural:art-222:0",
+      "structural:art-292:0",
+      "structural:art-219:0",
+      "structural:art-561:0",
+      "structural:art-671-a:0"
+     ]
+    },
+    {
+     "id": "q-016",
+     "chunk_ids": [
+      "structural:art-583:0",
+      "structural:art-595:0",
+      "structural:art-596:0",
+      "structural:art-598:0",
+      "structural:art-255:0"
+     ]
+    },
+    {
+     "id": "q-017",
+     "chunk_ids": [
+      "structural:art-271:0",
+      "structural:art-260:0",
+      "structural:art-285:0",
+      "structural:art-243:0",
+      "structural:art-250:0"
+     ]
+    },
+    {
+     "id": "q-018",
+     "chunk_ids": [
+      "structural:art-244:0",
+      "structural:art-243:0",
+      "structural:art-621:0",
+      "structural:art-96:0",
+      "structural:art-235:0"
+     ]
+    },
+    {
+     "id": "q-019",
+     "chunk_ids": [
+      "structural:art-316:0",
+      "structural:art-304:0",
+      "structural:art-90:0",
+      "structural:art-311:0",
+      "structural:art-261:0"
+     ]
+    },
+    {
+     "id": "q-020",
+     "chunk_ids": [
+      "structural:art-651:0",
+      "structural:art-102:0",
+      "structural:art-649:0",
+      "structural:art-618:0",
+      "structural:art-650:0"
+     ]
+    },
+    {
+     "id": "q-021",
+     "chunk_ids": [
+      "structural:art-596:0",
+      "structural:art-323:0",
+      "structural:art-504:0",
+      "structural:art-324:0",
+      "structural:art-583:0"
+     ]
+    },
+    {
+     "id": "q-022",
+     "chunk_ids": [
+      "structural:art-438:0",
+      "structural:art-543:0",
+      "structural:art-587:0",
+      "structural:art-96:0",
+      "structural:art-23:0"
+     ]
+    },
+    {
+     "id": "q-023",
+     "chunk_ids": [
+      "structural:art-655-c:0",
+      "structural:art-655-c:2",
+      "structural:art-655-c:1",
+      "structural:art-67:1",
+      "structural:art-655-b:0"
+     ]
+    },
+    {
+     "id": "q-031",
+     "chunk_ids": [
+      "structural:art-607:0",
+      "structural:art-602:0",
+      "structural:art-618:0",
+      "structural:art-614:0",
+      "structural:art-611:0"
+     ]
+    },
+    {
+     "id": "q-032",
+     "chunk_ids": [
+      "structural:art-453:0",
+      "structural:art-110:0",
+      "structural:art-627-a:1",
+      "structural:art-325:0",
+      "structural:art-304:0"
+     ]
+    },
+    {
+     "id": "q-033",
+     "chunk_ids": [
+      "structural:art-254:0",
+      "structural:art-250:0",
+      "structural:art-248:0",
+      "structural:art-96:0",
+      "structural:art-251:0"
+     ]
+    },
+    {
+     "id": "q-034",
+     "chunk_ids": [
+      "structural:art-597:0",
+      "structural:art-368:0",
+      "structural:art-591:0",
+      "structural:art-254:0",
+      "structural:art-596:0"
+     ]
+    },
+    {
+     "id": "q-035",
+     "chunk_ids": [
+      "structural:art-127:0",
+      "structural:art-149:0",
+      "structural:art-294:0",
+      "structural:art-500:0",
+      "structural:art-47:0"
+     ]
+    },
+    {
+     "id": "q-036",
+     "chunk_ids": [
+      "structural:art-14:0",
+      "structural:art-485:0",
+      "structural:art-11:0",
+      "structural:art-485:1",
+      "structural:art-655:0"
+     ]
+    },
+    {
+     "id": "q-037",
+     "chunk_ids": [
+      "structural:art-328:0",
+      "structural:art-342-a:0",
+      "structural:art-565:0",
+      "structural:art-333:0",
+      "structural:art-327:0"
+     ]
+    },
+    {
+     "id": "q-038",
+     "chunk_ids": [
+      "structural:art-339:0",
+      "structural:art-656:0",
+      "structural:art-337:0",
+      "structural:art-582:0",
+      "structural:art-618:0"
+     ]
+    },
+    {
+     "id": "q-039",
+     "chunk_ids": [
+      "structural:art-166-a:0",
+      "structural:art-167-c:0",
+      "structural:art-167-b:0",
+      "structural:art-166-a:1",
+      "structural:art-168:0"
+     ]
+    },
+    {
+     "id": "q-040",
+     "chunk_ids": [
+      "structural:art-480:0",
+      "structural:art-486-a:0",
+      "structural:art-25:0",
+      "structural:art-479:0",
+      "structural:art-30:0"
+     ]
+    },
+    {
+     "id": "q-041",
+     "chunk_ids": [
+      "structural:art-325:0",
+      "structural:art-422:0",
+      "structural:art-421:0",
+      "structural:art-423:0",
+      "structural:art-257:0"
+     ]
+    },
+    {
+     "id": "q-042",
+     "chunk_ids": [
+      "structural:art-250:0",
+      "structural:art-252:0",
+      "structural:art-253:0",
+      "structural:art-438:0",
+      "structural:art-257:0"
+     ]
+    },
+    {
+     "id": "q-043",
+     "chunk_ids": [
+      "structural:art-324:0",
+      "structural:art-323:0",
+      "structural:art-504:0",
+      "structural:art-288:0",
+      "structural:art-141:0"
+     ]
+    },
+    {
+     "id": "q-044",
+     "chunk_ids": [
+      "structural:art-138:0",
+      "structural:art-346:0",
+      "structural:art-138:1",
+      "structural:art-139:0",
+      "structural:art-299:0"
+     ]
+    },
+    {
+     "id": "q-045",
+     "chunk_ids": [
+      "structural:art-596:0",
+      "structural:art-325:0",
+      "structural:art-655-f:0",
+      "structural:art-504:0",
+      "structural:art-595:0"
+     ]
+    },
+    {
+     "id": "q-046",
+     "chunk_ids": [
+      "structural:art-617:0",
+      "structural:art-618:0",
+      "structural:art-613:0",
+      "structural:art-602:0",
+      "structural:art-621:0"
+     ]
+    },
+    {
+     "id": "q-047",
+     "chunk_ids": [
+      "structural:art-663:0",
+      "structural:art-173:0",
+      "structural:art-627-a:1",
+      "structural:art-175:0",
+      "structural:art-143:0"
+     ]
+    },
+    {
+     "id": "q-048",
+     "chunk_ids": [
+      "structural:art-369:0",
+      "structural:art-365:0",
+      "structural:art-368:0",
+      "structural:art-441:0",
+      "structural:art-366:0"
+     ]
+    },
+    {
+     "id": "q-049",
+     "chunk_ids": [
+      "structural:art-421:0",
+      "structural:art-408:0",
+      "structural:art-418:0",
+      "structural:art-438:0",
+      "structural:art-71:0"
+     ]
+    },
+    {
+     "id": "q-050",
+     "chunk_ids": [
+      "structural:art-49:0",
+      "structural:art-64:0",
+      "structural:art-91:0",
+      "structural:art-507:0",
+      "structural:art-88:0"
+     ]
+    },
+    {
+     "id": "q-051",
+     "chunk_ids": [
+      "structural:art-377:0",
+      "structural:art-376:0",
+      "structural:art-382:0",
+      "structural:art-371-a:0",
+      "structural:art-375:0"
+     ]
+    },
+    {
+     "id": "q-052",
+     "chunk_ids": [
+      "structural:art-582:0",
+      "structural:art-580:0",
+      "structural:art-564:0",
+      "structural:art-565:0",
+      "structural:art-583:0"
+     ]
+    },
+    {
+     "id": "q-053",
+     "chunk_ids": [
+      "structural:art-391:0",
+      "structural:art-380:0",
+      "structural:art-387:0",
+      "structural:art-392:0",
+      "structural:art-668:0"
+     ]
+    },
+    {
+     "id": "q-061",
+     "chunk_ids": [
+      "structural:art-363:0",
+      "structural:art-364:0",
+      "structural:art-623:0",
+      "structural:art-365:0",
+      "structural:art-362:0"
+     ]
+    },
+    {
+     "id": "q-062",
+     "chunk_ids": [
+      "structural:art-307:0",
+      "structural:art-655-i:0",
+      "structural:art-308:0",
+      "structural:art-309:0",
+      "structural:art-655-o:0"
+     ]
+    },
+    {
+     "id": "q-063",
+     "chunk_ids": [
+      "structural:art-335:0",
+      "structural:art-334:0",
+      "structural:art-333:0",
+      "structural:art-341:0",
+      "structural:art-342-a:0"
+     ]
+    },
+    {
+     "id": "q-064",
+     "chunk_ids": [
+      "structural:art-186:0",
+      "structural:art-184:0",
+      "structural:art-184:1",
+      "structural:art-186:1",
+      "structural:art-175-a:0"
+     ]
+    },
+    {
+     "id": "q-065",
+     "chunk_ids": [
+      "structural:art-263:0",
+      "structural:art-234:0",
+      "structural:art-272:0",
+      "structural:art-228:0",
+      "structural:art-258:0"
+     ]
+    },
+    {
+     "id": "q-066",
+     "chunk_ids": [
+      "structural:art-560:0",
+      "structural:art-109:1",
+      "structural:art-109:0",
+      "structural:art-109:2",
+      "structural:art-558:0"
+     ]
+    },
+    {
+     "id": "q-067",
+     "chunk_ids": [
+      "structural:art-621:0",
+      "structural:art-620:0",
+      "structural:art-611:0",
+      "structural:art-618:0",
+      "structural:art-649:0"
+     ]
+    },
+    {
+     "id": "q-068",
+     "chunk_ids": [
+      "structural:art-629:1",
+      "structural:art-629:0",
+      "structural:art-631:0",
+      "structural:art-630:0",
+      "structural:art-628:0"
+     ]
+    },
+    {
+     "id": "q-069",
+     "chunk_ids": [
+      "structural:art-657:0",
+      "structural:art-316:0",
+      "structural:art-631:0",
+      "structural:art-627-a:1",
+      "structural:art-323:0"
+     ]
+    },
+    {
+     "id": "q-070",
+     "chunk_ids": [
+      "structural:art-650:0",
+      "structural:art-648:0",
+      "structural:art-649:0",
+      "structural:art-655-i:0",
+      "structural:art-109:1"
+     ]
+    },
+    {
+     "id": "q-071",
+     "chunk_ids": [
+      "structural:art-320:0",
+      "structural:art-469:0",
+      "structural:art-228:0",
+      "structural:art-465:0",
+      "structural:art-474:0"
+     ]
+    },
+    {
+     "id": "q-072",
+     "chunk_ids": [
+      "structural:art-376:0",
+      "structural:art-377:0",
+      "structural:art-382:0",
+      "structural:art-380:0",
+      "structural:art-375:0"
+     ]
+    },
+    {
+     "id": "q-073",
+     "chunk_ids": [
+      "structural:art-43:0",
+      "structural:art-355:0",
+      "structural:art-436:0",
+      "structural:art-362:0",
+      "structural:art-353:0"
+     ]
+    },
+    {
+     "id": "q-074",
+     "chunk_ids": [
+      "structural:art-166-a:0",
+      "structural:art-96-a:0",
+      "structural:art-166:1",
+      "structural:art-166-a:1",
+      "structural:art-167-b:0"
+     ]
+    },
+    {
+     "id": "q-075",
+     "chunk_ids": [
+      "structural:art-504:0",
+      "structural:art-257:0",
+      "structural:art-255:0",
+      "structural:art-325:0",
+      "structural:art-256:0"
+     ]
+    },
+    {
+     "id": "q-076",
+     "chunk_ids": [
+      "structural:art-275:0",
+      "structural:art-288:0",
+      "structural:art-276:0",
+      "structural:art-283:0",
+      "structural:art-267:0"
+     ]
+    },
+    {
+     "id": "q-077",
+     "chunk_ids": [
+      "structural:art-177:0",
+      "structural:art-200:0",
+      "structural:art-178-a:0",
+      "structural:art-176:0",
+      "structural:art-201:0"
+     ]
+    },
+    {
+     "id": "q-078",
+     "chunk_ids": [
+      "structural:art-449:0",
+      "structural:art-382:0",
+      "structural:art-659:0",
+      "structural:art-418:0",
+      "structural:art-587:0"
+     ]
+    },
+    {
+     "id": "q-079",
+     "chunk_ids": [
+      "structural:art-223:0",
+      "structural:art-222:0",
+      "structural:art-561:0",
+      "structural:art-221:0",
+      "structural:art-565:0"
+     ]
+    },
+    {
+     "id": "q-080",
+     "chunk_ids": [
+      "structural:art-338:0",
+      "structural:art-582:0",
+      "structural:art-341:0",
+      "structural:art-325:0",
+      "structural:art-565:0"
+     ]
+    },
+    {
+     "id": "q-081",
+     "chunk_ids": [
+      "structural:art-88:0",
+      "structural:art-89:1",
+      "structural:art-91:0",
+      "structural:art-86:0",
+      "structural:art-89:0"
+     ]
+    },
+    {
+     "id": "q-082",
+     "chunk_ids": [
+      "structural:art-178-a:0",
+      "structural:art-177:0",
+      "structural:art-49:0",
+      "structural:art-200:0",
+      "structural:art-205-a:0"
+     ]
+    },
+    {
+     "id": "q-083",
+     "chunk_ids": [
+      "structural:art-394:0",
+      "structural:art-143:0",
+      "structural:art-141:0",
+      "structural:art-140:0",
+      "structural:art-119:0"
+     ]
+    },
+    {
+     "id": "q-084",
+     "chunk_ids": [
+      "structural:art-276:0",
+      "structural:art-271:0",
+      "structural:art-288:0",
+      "structural:art-274:0",
+      "structural:art-267:0"
+     ]
+    },
+    {
+     "id": "q-091",
+     "chunk_ids": [
+      "structural:art-249:0",
+      "structural:art-593:0",
+      "structural:art-594:0",
+      "structural:art-255:0",
+      "structural:art-587:0"
+     ]
+    },
+    {
+     "id": "q-092",
+     "chunk_ids": [
+      "structural:art-2:8",
+      "structural:art-1:0",
+      "structural:art-2:0",
+      "structural:art-2:7",
+      "structural:art-2:6"
+     ]
+    },
+    {
+     "id": "q-093",
+     "chunk_ids": [
+      "structural:art-2:7",
+      "structural:art-2:6",
+      "structural:art-233:0",
+      "structural:art-2:0",
+      "structural:art-2:3"
+     ]
+    },
+    {
+     "id": "q-094",
+     "chunk_ids": [
+      "structural:art-2:1",
+      "structural:art-166:1",
+      "structural:art-167:0",
+      "structural:art-166:0",
+      "structural:art-171:0"
+     ]
+    },
+    {
+     "id": "q-095",
+     "chunk_ids": [
+      "structural:art-655-h:0",
+      "structural:art-304:0",
+      "structural:art-2:2",
+      "structural:art-655-x:1",
+      "structural:art-655-g:1"
+     ]
+    },
+    {
+     "id": "q-096",
+     "chunk_ids": [
+      "structural:art-515:0",
+      "structural:art-518:0",
+      "structural:art-526:0",
+      "structural:art-519:0",
+      "structural:art-522:0"
+     ]
+    },
+    {
+     "id": "q-097",
+     "chunk_ids": [
+      "structural:art-556:0",
+      "structural:art-553:0",
+      "structural:art-550:0",
+      "structural:art-558:0",
+      "structural:art-554:0"
+     ]
+    },
+    {
+     "id": "q-098",
+     "chunk_ids": [
+      "structural:art-2:7",
+      "structural:art-529:0",
+      "structural:art-228:0",
+      "structural:art-249:0",
+      "structural:art-235:0"
+     ]
+    },
+    {
+     "id": "q-099",
+     "chunk_ids": [
+      "structural:art-2:2",
+      "structural:art-655-o:0",
+      "structural:art-655-i:0",
+      "structural:art-2:6",
+      "structural:art-655-g:1"
+     ]
+    },
+    {
+     "id": "q-100",
+     "chunk_ids": [
+      "structural:art-2:1",
+      "structural:art-161:0",
+      "structural:art-160:0",
+      "structural:art-166:1",
+      "structural:art-170:0"
+     ]
+    },
+    {
+     "id": "q-101",
+     "chunk_ids": [
+      "structural:art-2:2",
+      "structural:art-304:0",
+      "structural:art-2:1",
+      "structural:art-305:0",
+      "structural:art-595:0"
+     ]
+    },
+    {
+     "id": "q-102",
+     "chunk_ids": [
+      "structural:art-2:2",
+      "structural:art-23:0",
+      "structural:art-109:0",
+      "structural:art-2:1",
+      "structural:art-191:0"
+     ]
+    },
+    {
+     "id": "q-103",
+     "chunk_ids": [
+      "structural:art-2:0",
+      "structural:art-2:6",
+      "structural:art-2:7",
+      "structural:art-149-a:0",
+      "structural:art-2:2"
+     ]
+    },
+    {
+     "id": "q-104",
+     "chunk_ids": [
+      "structural:art-2:2",
+      "structural:art-333:0",
+      "structural:art-328:0",
+      "structural:art-327:0",
+      "structural:art-634:0"
+     ]
+    },
+    {
+     "id": "q-105",
+     "chunk_ids": [
+      "structural:art-247:0",
+      "structural:art-294:0",
+      "structural:art-304:0",
+      "structural:art-313:0",
+      "structural:art-2:1"
+     ]
+    },
+    {
+     "id": "q-106",
+     "chunk_ids": [
+      "structural:art-25:0",
+      "structural:art-27:0",
+      "structural:art-25:1",
+      "structural:art-151:0",
+      "structural:art-68:0"
+     ]
+    }
+   ],
+   "rerank_cache": {
+    "hits": 1720,
+    "misses": 0
+   }
+  },
+  {
+   "name": "fixed_chunking",
+   "overlay": "config/ablations/fixed_chunking.yaml",
+   "config_hash": "0c108f9cd793",
+   "mode": "hybrid+rerank",
+   "chunking": "fixed",
+   "k_candidates": 20,
+   "rerank_max_length": 2048,
+   "metrics": {
+    "all": {
+     "article": {
+      "n": 86,
+      "recall@1": 0.7655038759689922,
+      "recall@3": 0.9031007751937985,
+      "recall@5": 0.9437984496124031,
+      "mrr": 0.9015503875968992,
+      "pool_recall@20": 0.9844961240310078
+     },
+     "unit": {
+      "n": 86,
+      "recall@1": 0.7236434108527132,
+      "recall@3": 0.848062015503876,
+      "recall@5": 0.919767441860465,
+      "mrr": 0.8748062015503876,
+      "pool_recall@20": 0.9686046511627907
+     }
+    },
+    "factual_single": {
+     "article": {
+      "n": 46,
+      "recall@1": 0.8260869565217391,
+      "recall@3": 0.9347826086956522,
+      "recall@5": 0.9782608695652174,
+      "mrr": 0.8865942028985507,
+      "pool_recall@20": 0.9782608695652174
+     },
+     "unit": {
+      "n": 46,
+      "recall@1": 0.782608695652174,
+      "recall@3": 0.9130434782608695,
+      "recall@5": 0.9782608695652174,
+      "mrr": 0.8619565217391304,
+      "pool_recall@20": 0.9782608695652174
+     }
+    },
+    "multi_article": {
+     "article": {
+      "n": 20,
+      "recall@1": 0.4416666666666667,
+      "recall@3": 0.7333333333333333,
+      "recall@5": 0.8083333333333333,
+      "mrr": 0.8625,
+      "pool_recall@20": 0.9833333333333334
+     },
+     "unit": {
+      "n": 20,
+      "recall@1": 0.3616666666666667,
+      "recall@3": 0.5466666666666666,
+      "recall@5": 0.705,
+      "mrr": 0.8125,
+      "pool_recall@20": 0.915
+     }
+    },
+    "deadline_or_value": {
+     "article": {
+      "n": 20,
+      "recall@1": 0.95,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 0.975,
+      "pool_recall@20": 1.0
+     },
+     "unit": {
+      "n": 20,
+      "recall@1": 0.95,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 0.9666666666666666,
+      "pool_recall@20": 1.0
+     }
+    },
+    "definitions_art2": {
+     "article": {
+      "n": 16,
+      "recall@1": 0.6875,
+      "recall@3": 0.875,
+      "recall@5": 1.0,
+      "mrr": 0.809375,
+      "pool_recall@20": 1.0
+     },
+     "unit": {
+      "n": 16,
+      "recall@1": 0.625,
+      "recall@3": 0.875,
+      "recall@5": 1.0,
+      "mrr": 0.778125,
+      "pool_recall@20": 1.0
+     }
+    }
+   },
+   "seconds_median": 0.319,
+   "records": [
+    {
+     "id": "q-001",
+     "chunk_ids": [
+      "fixed:norm:346",
+      "fixed:norm:321",
+      "fixed:norm:320",
+      "fixed:norm:344",
+      "fixed:norm:345"
+     ]
+    },
+    {
+     "id": "q-002",
+     "chunk_ids": [
+      "fixed:norm:426",
+      "fixed:norm:254",
+      "fixed:norm:253",
+      "fixed:norm:250",
+      "fixed:norm:146"
+     ]
+    },
+    {
+     "id": "q-003",
+     "chunk_ids": [
+      "fixed:norm:470",
+      "fixed:norm:484",
+      "fixed:norm:492",
+      "fixed:norm:489",
+      "fixed:norm:494"
+     ]
+    },
+    {
+     "id": "q-004",
+     "chunk_ids": [
+      "fixed:norm:34",
+      "fixed:norm:33",
+      "fixed:norm:691",
+      "fixed:norm:30",
+      "fixed:norm:29"
+     ]
+    },
+    {
+     "id": "q-005",
+     "chunk_ids": [
+      "fixed:norm:612",
+      "fixed:norm:611",
+      "fixed:norm:290",
+      "fixed:norm:610",
+      "fixed:norm:421"
+     ]
+    },
+    {
+     "id": "q-006",
+     "chunk_ids": [
+      "fixed:norm:571",
+      "fixed:norm:561",
+      "fixed:norm:559",
+      "fixed:norm:562",
+      "fixed:norm:551"
+     ]
+    },
+    {
+     "id": "q-007",
+     "chunk_ids": [
+      "fixed:norm:303",
+      "fixed:norm:777",
+      "fixed:norm:782",
+      "fixed:norm:780",
+      "fixed:norm:269"
+     ]
+    },
+    {
+     "id": "q-008",
+     "chunk_ids": [
+      "fixed:norm:507",
+      "fixed:norm:510",
+      "fixed:norm:505",
+      "fixed:norm:436",
+      "fixed:norm:509"
+     ]
+    },
+    {
+     "id": "q-009",
+     "chunk_ids": [
+      "fixed:norm:774",
+      "fixed:norm:777",
+      "fixed:norm:302",
+      "fixed:norm:303",
+      "fixed:norm:778"
+     ]
+    },
+    {
+     "id": "q-010",
+     "chunk_ids": [
+      "fixed:norm:420",
+      "fixed:norm:421",
+      "fixed:norm:193",
+      "fixed:norm:644",
+      "fixed:norm:414"
+     ]
+    },
+    {
+     "id": "q-011",
+     "chunk_ids": [
+      "fixed:norm:328",
+      "fixed:norm:439",
+      "fixed:norm:635",
+      "fixed:norm:335",
+      "fixed:norm:331"
+     ]
+    },
+    {
+     "id": "q-012",
+     "chunk_ids": [
+      "fixed:norm:344",
+      "fixed:norm:345",
+      "fixed:norm:627",
+      "fixed:norm:385",
+      "fixed:norm:387"
+     ]
+    },
+    {
+     "id": "q-013",
+     "chunk_ids": [
+      "fixed:norm:197",
+      "fixed:norm:431",
+      "fixed:norm:694",
+      "fixed:norm:205",
+      "fixed:norm:499"
+     ]
+    },
+    {
+     "id": "q-014",
+     "chunk_ids": [
+      "fixed:norm:416",
+      "fixed:norm:415",
+      "fixed:norm:176",
+      "fixed:norm:414",
+      "fixed:norm:422"
+     ]
+    },
+    {
+     "id": "q-015",
+     "chunk_ids": [
+      "fixed:norm:310",
+      "fixed:norm:356",
+      "fixed:norm:613",
+      "fixed:norm:354",
+      "fixed:norm:232"
+     ]
+    },
+    {
+     "id": "q-016",
+     "chunk_ids": [
+      "fixed:norm:628",
+      "fixed:norm:630",
+      "fixed:norm:640",
+      "fixed:norm:629",
+      "fixed:norm:643"
+     ]
+    },
+    {
+     "id": "q-017",
+     "chunk_ids": [
+      "fixed:norm:349",
+      "fixed:norm:339",
+      "fixed:norm:338",
+      "fixed:norm:320",
+      "fixed:norm:348"
+     ]
+    },
+    {
+     "id": "q-018",
+     "chunk_ids": [
+      "fixed:norm:321",
+      "fixed:norm:320",
+      "fixed:norm:668",
+      "fixed:norm:317",
+      "fixed:norm:658"
+     ]
+    },
+    {
+     "id": "q-019",
+     "chunk_ids": [
+      "fixed:norm:382",
+      "fixed:norm:375",
+      "fixed:norm:374",
+      "fixed:norm:499",
+      "fixed:norm:372"
+     ]
+    },
+    {
+     "id": "q-020",
+     "chunk_ids": [
+      "fixed:norm:708",
+      "fixed:norm:707",
+      "fixed:norm:156",
+      "fixed:norm:664",
+      "fixed:norm:706"
+     ]
+    },
+    {
+     "id": "q-021",
+     "chunk_ids": [
+      "fixed:norm:644",
+      "fixed:norm:643",
+      "fixed:norm:580",
+      "fixed:norm:388",
+      "fixed:norm:394"
+     ]
+    },
+    {
+     "id": "q-022",
+     "chunk_ids": [
+      "fixed:norm:504",
+      "fixed:norm:503",
+      "fixed:norm:505",
+      "fixed:norm:604",
+      "fixed:norm:603"
+     ]
+    },
+    {
+     "id": "q-023",
+     "chunk_ids": [
+      "fixed:norm:712",
+      "fixed:norm:711",
+      "fixed:norm:718",
+      "fixed:norm:716",
+      "fixed:norm:714"
+     ]
+    },
+    {
+     "id": "q-031",
+     "chunk_ids": [
+      "fixed:norm:654",
+      "fixed:norm:652",
+      "fixed:norm:653",
+      "fixed:norm:664",
+      "fixed:norm:651"
+     ]
+    },
+    {
+     "id": "q-032",
+     "chunk_ids": [
+      "fixed:norm:171",
+      "fixed:norm:519",
+      "fixed:norm:644",
+      "fixed:norm:645",
+      "fixed:norm:580"
+     ]
+    },
+    {
+     "id": "q-033",
+     "chunk_ids": [
+      "fixed:norm:331",
+      "fixed:norm:325",
+      "fixed:norm:327",
+      "fixed:norm:324",
+      "fixed:norm:328"
+     ]
+    },
+    {
+     "id": "q-034",
+     "chunk_ids": [
+      "fixed:norm:644",
+      "fixed:norm:439",
+      "fixed:norm:438",
+      "fixed:norm:331",
+      "fixed:norm:645"
+     ]
+    },
+    {
+     "id": "q-035",
+     "chunk_ids": [
+      "fixed:norm:185",
+      "fixed:norm:184",
+      "fixed:norm:186",
+      "fixed:norm:219",
+      "fixed:norm:578"
+     ]
+    },
+    {
+     "id": "q-036",
+     "chunk_ids": [
+      "fixed:norm:37",
+      "fixed:norm:36",
+      "fixed:norm:193",
+      "fixed:norm:555",
+      "fixed:norm:91"
+     ]
+    },
+    {
+     "id": "q-037",
+     "chunk_ids": [
+      "fixed:norm:402",
+      "fixed:norm:401",
+      "fixed:norm:413",
+      "fixed:norm:405",
+      "fixed:norm:617"
+     ]
+    },
+    {
+     "id": "q-038",
+     "chunk_ids": [
+      "fixed:norm:408",
+      "fixed:norm:415",
+      "fixed:norm:430",
+      "fixed:norm:766",
+      "fixed:norm:627"
+     ]
+    },
+    {
+     "id": "q-039",
+     "chunk_ids": [
+      "fixed:norm:242",
+      "fixed:norm:247",
+      "fixed:norm:246",
+      "fixed:norm:240",
+      "fixed:norm:245"
+     ]
+    },
+    {
+     "id": "q-040",
+     "chunk_ids": [
+      "fixed:norm:551",
+      "fixed:norm:552",
+      "fixed:norm:549",
+      "fixed:norm:561",
+      "fixed:norm:571"
+     ]
+    },
+    {
+     "id": "q-041",
+     "chunk_ids": [
+      "fixed:norm:398",
+      "fixed:norm:397",
+      "fixed:norm:487",
+      "fixed:norm:488",
+      "fixed:norm:486"
+     ]
+    },
+    {
+     "id": "q-042",
+     "chunk_ids": [
+      "fixed:norm:325",
+      "fixed:norm:631",
+      "fixed:norm:330",
+      "fixed:norm:326",
+      "fixed:norm:328"
+     ]
+    },
+    {
+     "id": "q-043",
+     "chunk_ids": [
+      "fixed:norm:395",
+      "fixed:norm:394",
+      "fixed:norm:580",
+      "fixed:norm:597",
+      "fixed:norm:644"
+     ]
+    },
+    {
+     "id": "q-044",
+     "chunk_ids": [
+      "fixed:norm:194",
+      "fixed:norm:420",
+      "fixed:norm:421",
+      "fixed:norm:617",
+      "fixed:norm:192"
+     ]
+    },
+    {
+     "id": "q-045",
+     "chunk_ids": [
+      "fixed:norm:644",
+      "fixed:norm:725",
+      "fixed:norm:643",
+      "fixed:norm:726",
+      "fixed:norm:580"
+     ]
+    },
+    {
+     "id": "q-046",
+     "chunk_ids": [
+      "fixed:norm:664",
+      "fixed:norm:662",
+      "fixed:norm:668",
+      "fixed:norm:651",
+      "fixed:norm:652"
+     ]
+    },
+    {
+     "id": "q-047",
+     "chunk_ids": [
+      "fixed:norm:775",
+      "fixed:norm:259",
+      "fixed:norm:262",
+      "fixed:norm:311",
+      "fixed:norm:796"
+     ]
+    },
+    {
+     "id": "q-048",
+     "chunk_ids": [
+      "fixed:norm:436",
+      "fixed:norm:439",
+      "fixed:norm:438",
+      "fixed:norm:510",
+      "fixed:norm:435"
+     ]
+    },
+    {
+     "id": "q-049",
+     "chunk_ids": [
+      "fixed:norm:486",
+      "fixed:norm:397",
+      "fixed:norm:487",
+      "fixed:norm:483",
+      "fixed:norm:484"
+     ]
+    },
+    {
+     "id": "q-050",
+     "chunk_ids": [
+      "fixed:norm:77",
+      "fixed:norm:76",
+      "fixed:norm:86",
+      "fixed:norm:75",
+      "fixed:norm:616"
+     ]
+    },
+    {
+     "id": "q-051",
+     "chunk_ids": [
+      "fixed:norm:449",
+      "fixed:norm:448",
+      "fixed:norm:450",
+      "fixed:norm:447",
+      "fixed:norm:451"
+     ]
+    },
+    {
+     "id": "q-052",
+     "chunk_ids": [
+      "fixed:norm:627",
+      "fixed:norm:624",
+      "fixed:norm:430",
+      "fixed:norm:628",
+      "fixed:norm:625"
+     ]
+    },
+    {
+     "id": "q-053",
+     "chunk_ids": [
+      "fixed:norm:461",
+      "fixed:norm:462",
+      "fixed:norm:451",
+      "fixed:norm:459",
+      "fixed:norm:460"
+     ]
+    },
+    {
+     "id": "q-061",
+     "chunk_ids": [
+      "fixed:norm:435",
+      "fixed:norm:672",
+      "fixed:norm:436",
+      "fixed:norm:434",
+      "fixed:norm:437"
+     ]
+    },
+    {
+     "id": "q-062",
+     "chunk_ids": [
+      "fixed:norm:377",
+      "fixed:norm:376",
+      "fixed:norm:378",
+      "fixed:norm:734",
+      "fixed:norm:3"
+     ]
+    },
+    {
+     "id": "q-063",
+     "chunk_ids": [
+      "fixed:norm:406",
+      "fixed:norm:405",
+      "fixed:norm:177",
+      "fixed:norm:695",
+      "fixed:norm:402"
+     ]
+    },
+    {
+     "id": "q-064",
+     "chunk_ids": [
+      "fixed:norm:285",
+      "fixed:norm:283",
+      "fixed:norm:282",
+      "fixed:norm:263",
+      "fixed:norm:284"
+     ]
+    },
+    {
+     "id": "q-065",
+     "chunk_ids": [
+      "fixed:norm:340",
+      "fixed:norm:339",
+      "fixed:norm:342",
+      "fixed:norm:343",
+      "fixed:norm:341"
+     ]
+    },
+    {
+     "id": "q-066",
+     "chunk_ids": [
+      "fixed:norm:612",
+      "fixed:norm:613",
+      "fixed:norm:169",
+      "fixed:norm:165",
+      "fixed:norm:611"
+     ]
+    },
+    {
+     "id": "q-067",
+     "chunk_ids": [
+      "fixed:norm:668",
+      "fixed:norm:655",
+      "fixed:norm:707",
+      "fixed:norm:656",
+      "fixed:norm:654"
+     ]
+    },
+    {
+     "id": "q-068",
+     "chunk_ids": [
+      "fixed:norm:684",
+      "fixed:norm:688",
+      "fixed:norm:687",
+      "fixed:norm:685",
+      "fixed:norm:690"
+     ]
+    },
+    {
+     "id": "q-069",
+     "chunk_ids": [
+      "fixed:norm:766",
+      "fixed:norm:382",
+      "fixed:norm:689",
+      "fixed:norm:690",
+      "fixed:norm:678"
+     ]
+    },
+    {
+     "id": "q-070",
+     "chunk_ids": [
+      "fixed:norm:707",
+      "fixed:norm:706",
+      "fixed:norm:568",
+      "fixed:norm:708",
+      "fixed:norm:571"
+     ]
+    },
+    {
+     "id": "q-071",
+     "chunk_ids": [
+      "fixed:norm:385",
+      "fixed:norm:384",
+      "fixed:norm:540",
+      "fixed:norm:347",
+      "fixed:norm:542"
+     ]
+    },
+    {
+     "id": "q-072",
+     "chunk_ids": [
+      "fixed:norm:448",
+      "fixed:norm:451",
+      "fixed:norm:450",
+      "fixed:norm:449",
+      "fixed:norm:447"
+     ]
+    },
+    {
+     "id": "q-073",
+     "chunk_ids": [
+      "fixed:norm:427",
+      "fixed:norm:68",
+      "fixed:norm:498",
+      "fixed:norm:29",
+      "fixed:norm:433"
+     ]
+    },
+    {
+     "id": "q-074",
+     "chunk_ids": [
+      "fixed:norm:148",
+      "fixed:norm:240",
+      "fixed:norm:237",
+      "fixed:norm:247",
+      "fixed:norm:239"
+     ]
+    },
+    {
+     "id": "q-075",
+     "chunk_ids": [
+      "fixed:norm:334",
+      "fixed:norm:395",
+      "fixed:norm:644",
+      "fixed:norm:332",
+      "fixed:norm:597"
+     ]
+    },
+    {
+     "id": "q-076",
+     "chunk_ids": [
+      "fixed:norm:343",
+      "fixed:norm:342",
+      "fixed:norm:341",
+      "fixed:norm:348",
+      "fixed:norm:340"
+     ]
+    },
+    {
+     "id": "q-077",
+     "chunk_ids": [
+      "fixed:norm:265",
+      "fixed:norm:297",
+      "fixed:norm:269",
+      "fixed:norm:267",
+      "fixed:norm:266"
+     ]
+    },
+    {
+     "id": "q-078",
+     "chunk_ids": [
+      "fixed:norm:517",
+      "fixed:norm:116",
+      "fixed:norm:594",
+      "fixed:norm:42",
+      "fixed:norm:380"
+     ]
+    },
+    {
+     "id": "q-079",
+     "chunk_ids": [
+      "fixed:norm:310",
+      "fixed:norm:309",
+      "fixed:norm:311",
+      "fixed:norm:293",
+      "fixed:norm:304"
+     ]
+    },
+    {
+     "id": "q-080",
+     "chunk_ids": [
+      "fixed:norm:407",
+      "fixed:norm:408",
+      "fixed:norm:458",
+      "fixed:norm:617",
+      "fixed:norm:411"
+     ]
+    },
+    {
+     "id": "q-081",
+     "chunk_ids": [
+      "fixed:norm:129",
+      "fixed:norm:127",
+      "fixed:norm:130",
+      "fixed:norm:86",
+      "fixed:norm:791"
+     ]
+    },
+    {
+     "id": "q-082",
+     "chunk_ids": [
+      "fixed:norm:266",
+      "fixed:norm:272",
+      "fixed:norm:300",
+      "fixed:norm:76",
+      "fixed:norm:267"
+     ]
+    },
+    {
+     "id": "q-083",
+     "chunk_ids": [
+      "fixed:norm:465",
+      "fixed:norm:178",
+      "fixed:norm:42",
+      "fixed:norm:468",
+      "fixed:norm:197"
+     ]
+    },
+    {
+     "id": "q-084",
+     "chunk_ids": [
+      "fixed:norm:343",
+      "fixed:norm:341",
+      "fixed:norm:342",
+      "fixed:norm:339",
+      "fixed:norm:340"
+     ]
+    },
+    {
+     "id": "q-091",
+     "chunk_ids": [
+      "fixed:norm:17",
+      "fixed:norm:633",
+      "fixed:norm:639",
+      "fixed:norm:645",
+      "fixed:norm:325"
+     ]
+    },
+    {
+     "id": "q-092",
+     "chunk_ids": [
+      "fixed:norm:0",
+      "fixed:norm:26",
+      "fixed:norm:23",
+      "fixed:norm:14",
+      "fixed:norm:3"
+     ]
+    },
+    {
+     "id": "q-093",
+     "chunk_ids": [
+      "fixed:norm:23",
+      "fixed:norm:22",
+      "fixed:norm:24",
+      "fixed:norm:92",
+      "fixed:norm:14"
+     ]
+    },
+    {
+     "id": "q-094",
+     "chunk_ids": [
+      "fixed:norm:6",
+      "fixed:norm:5",
+      "fixed:norm:236",
+      "fixed:norm:244",
+      "fixed:norm:720"
+     ]
+    },
+    {
+     "id": "q-095",
+     "chunk_ids": [
+      "fixed:norm:731",
+      "fixed:norm:9",
+      "fixed:norm:730",
+      "fixed:norm:727",
+      "fixed:norm:10"
+     ]
+    },
+    {
+     "id": "q-096",
+     "chunk_ids": [
+      "fixed:norm:25",
+      "fixed:norm:588",
+      "fixed:norm:352",
+      "fixed:norm:591",
+      "fixed:norm:24"
+     ]
+    },
+    {
+     "id": "q-097",
+     "chunk_ids": [
+      "fixed:norm:611",
+      "fixed:norm:612",
+      "fixed:norm:610",
+      "fixed:norm:8",
+      "fixed:norm:686"
+     ]
+    },
+    {
+     "id": "q-098",
+     "chunk_ids": [
+      "fixed:norm:24",
+      "fixed:norm:316",
+      "fixed:norm:313",
+      "fixed:norm:376",
+      "fixed:norm:768"
+     ]
+    },
+    {
+     "id": "q-099",
+     "chunk_ids": [
+      "fixed:norm:9",
+      "fixed:norm:22",
+      "fixed:norm:593",
+      "fixed:norm:149",
+      "fixed:norm:535"
+     ]
+    },
+    {
+     "id": "q-100",
+     "chunk_ids": [
+      "fixed:norm:5",
+      "fixed:norm:6",
+      "fixed:norm:250",
+      "fixed:norm:357",
+      "fixed:norm:588"
+     ]
+    },
+    {
+     "id": "q-101",
+     "chunk_ids": [
+      "fixed:norm:9",
+      "fixed:norm:372",
+      "fixed:norm:373",
+      "fixed:norm:11",
+      "fixed:norm:10"
+     ]
+    },
+    {
+     "id": "q-102",
+     "chunk_ids": [
+      "fixed:norm:10",
+      "fixed:norm:48",
+      "fixed:norm:111",
+      "fixed:norm:167",
+      "fixed:norm:47"
+     ]
+    },
+    {
+     "id": "q-103",
+     "chunk_ids": [
+      "fixed:norm:23",
+      "fixed:norm:24",
+      "fixed:norm:22",
+      "fixed:norm:14",
+      "fixed:norm:13"
+     ]
+    },
+    {
+     "id": "q-104",
+     "chunk_ids": [
+      "fixed:norm:11",
+      "fixed:norm:405",
+      "fixed:norm:400",
+      "fixed:norm:691",
+      "fixed:norm:692"
+     ]
+    },
+    {
+     "id": "q-105",
+     "chunk_ids": [
+      "fixed:norm:324",
+      "fixed:norm:323",
+      "fixed:norm:322",
+      "fixed:norm:586",
+      "fixed:norm:7"
+     ]
+    },
+    {
+     "id": "q-106",
+     "chunk_ids": [
+      "fixed:norm:49",
+      "fixed:norm:17",
+      "fixed:norm:54",
+      "fixed:norm:48",
+      "fixed:norm:50"
+     ]
+    }
+   ],
+   "rerank_cache": {
+    "hits": 1519,
+    "misses": 201
+   }
+  },
+  {
+   "name": "rerank_512",
+   "overlay": "config/ablations/rerank_512.yaml",
+   "config_hash": "25a7ecee1cd5",
+   "mode": "hybrid+rerank",
+   "chunking": "structural",
+   "k_candidates": 20,
+   "rerank_max_length": 512,
+   "metrics": {
+    "all": {
+     "article": {
+      "n": 86,
+      "recall@1": 0.689922480620155,
+      "recall@3": 0.8624031007751939,
+      "recall@5": 0.9089147286821706,
+      "mrr": 0.8362403100775194,
+      "pool_recall@20": 0.9302325581395349
+     },
+     "unit": {
+      "n": 86,
+      "recall@1": 0.6538759689922481,
+      "recall@3": 0.863953488372093,
+      "recall@5": 0.9104651162790698,
+      "mrr": 0.8149224806201549,
+      "pool_recall@20": 0.9302325581395349
+     }
+    },
+    "factual_single": {
+     "article": {
+      "n": 46,
+      "recall@1": 0.782608695652174,
+      "recall@3": 0.8695652173913043,
+      "recall@5": 0.8913043478260869,
+      "mrr": 0.8206521739130435,
+      "pool_recall@20": 0.9130434782608695
+     },
+     "unit": {
+      "n": 46,
+      "recall@1": 0.717391304347826,
+      "recall@3": 0.8695652173913043,
+      "recall@5": 0.8913043478260869,
+      "mrr": 0.7807971014492753,
+      "pool_recall@20": 0.9130434782608695
+     }
+    },
+    "multi_article": {
+     "article": {
+      "n": 20,
+      "recall@1": 0.31666666666666665,
+      "recall@3": 0.7083333333333333,
+      "recall@5": 0.8583333333333334,
+      "mrr": 0.7833333333333333,
+      "pool_recall@20": 0.9
+     },
+     "unit": {
+      "n": 20,
+      "recall@1": 0.31166666666666665,
+      "recall@3": 0.7150000000000001,
+      "recall@5": 0.865,
+      "mrr": 0.7833333333333333,
+      "pool_recall@20": 0.9
+     }
+    },
+    "deadline_or_value": {
+     "article": {
+      "n": 20,
+      "recall@1": 0.85,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 0.925,
+      "pool_recall@20": 1.0
+     },
+     "unit": {
+      "n": 20,
+      "recall@1": 0.85,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 0.925,
+      "pool_recall@20": 1.0
+     }
+    },
+    "definitions_art2": {
+     "article": {
+      "n": 16,
+      "recall@1": 0.625,
+      "recall@3": 0.6875,
+      "recall@5": 0.75,
+      "mrr": 0.6614583333333334,
+      "pool_recall@20": 0.8125
+     },
+     "unit": {
+      "n": 16,
+      "recall@1": 0.4375,
+      "recall@3": 0.6875,
+      "recall@5": 0.75,
+      "mrr": 0.546875,
+      "pool_recall@20": 0.8125
+     }
+    }
+   },
+   "seconds_median": 0.324,
+   "records": [
+    {
+     "id": "q-001",
+     "chunk_ids": [
+      "structural:art-279:0",
+      "structural:art-278:0",
+      "structural:art-234:0",
+      "structural:art-243:0",
+      "structural:art-242:0"
+     ]
+    },
+    {
+     "id": "q-002",
+     "chunk_ids": [
+      "structural:art-354:0",
+      "structural:art-172:0",
+      "structural:art-170:0",
+      "structural:art-96:1",
+      "structural:art-96:0"
+     ]
+    },
+    {
+     "id": "q-003",
+     "chunk_ids": [
+      "structural:art-429:0",
+      "structural:art-398:0",
+      "structural:art-423:0",
+      "structural:art-383:0",
+      "structural:art-430:0"
+     ]
+    },
+    {
+     "id": "q-004",
+     "chunk_ids": [
+      "structural:art-9:0",
+      "structural:art-633:0",
+      "structural:art-8:0",
+      "structural:art-6:0",
+      "structural:art-138:1"
+     ]
+    },
+    {
+     "id": "q-005",
+     "chunk_ids": [
+      "structural:art-554:0",
+      "structural:art-559:0",
+      "structural:art-553:0",
+      "structural:art-193:0",
+      "structural:art-558:0"
+     ]
+    },
+    {
+     "id": "q-006",
+     "chunk_ids": [
+      "structural:art-490:0",
+      "structural:art-486-a:0",
+      "structural:art-480:0",
+      "structural:art-489:0",
+      "structural:art-457:0"
+     ]
+    },
+    {
+     "id": "q-007",
+     "chunk_ids": [
+      "structural:art-207:0",
+      "structural:art-665:0",
+      "structural:art-665:1",
+      "structural:art-177:1",
+      "structural:art-186:0"
+     ]
+    },
+    {
+     "id": "q-008",
+     "chunk_ids": [
+      "structural:art-440:0",
+      "structural:art-443:0",
+      "structural:art-441:0",
+      "structural:art-545:0",
+      "structural:art-444:0"
+     ]
+    },
+    {
+     "id": "q-009",
+     "chunk_ids": [
+      "structural:art-662:0",
+      "structural:art-207:0",
+      "structural:art-205:0",
+      "structural:art-665:0",
+      "structural:art-665:1"
+     ]
+    },
+    {
+     "id": "q-010",
+     "chunk_ids": [
+      "structural:art-346:0",
+      "structural:art-138:0",
+      "structural:art-343:0",
+      "structural:art-299:0",
+      "structural:art-138:1"
+     ]
+    },
+    {
+     "id": "q-011",
+     "chunk_ids": [
+      "structural:art-252:0",
+      "structural:art-250:0",
+      "structural:art-257:0",
+      "structural:art-254:0",
+      "structural:art-592:0"
+     ]
+    },
+    {
+     "id": "q-012",
+     "chunk_ids": [
+      "structural:art-278:0",
+      "structural:art-280:0",
+      "structural:art-582:0",
+      "structural:art-283:0",
+      "structural:art-243:0"
+     ]
+    },
+    {
+     "id": "q-013",
+     "chunk_ids": [
+      "structural:art-140:0",
+      "structural:art-360:0",
+      "structural:art-436:0",
+      "structural:art-582:0",
+      "structural:art-636:0"
+     ]
+    },
+    {
+     "id": "q-014",
+     "chunk_ids": [
+      "structural:art-344:0",
+      "structural:art-115:0",
+      "structural:art-343:0",
+      "structural:art-440:0",
+      "structural:art-570:0"
+     ]
+    },
+    {
+     "id": "q-015",
+     "chunk_ids": [
+      "structural:art-222:0",
+      "structural:art-292:0",
+      "structural:art-219:0",
+      "structural:art-561:0",
+      "structural:art-671-a:0"
+     ]
+    },
+    {
+     "id": "q-016",
+     "chunk_ids": [
+      "structural:art-583:0",
+      "structural:art-595:0",
+      "structural:art-596:0",
+      "structural:art-255:0",
+      "structural:art-598:0"
+     ]
+    },
+    {
+     "id": "q-017",
+     "chunk_ids": [
+      "structural:art-271:0",
+      "structural:art-260:0",
+      "structural:art-285:0",
+      "structural:art-243:0",
+      "structural:art-250:0"
+     ]
+    },
+    {
+     "id": "q-018",
+     "chunk_ids": [
+      "structural:art-244:0",
+      "structural:art-243:0",
+      "structural:art-621:0",
+      "structural:art-235:0",
+      "structural:art-613:0"
+     ]
+    },
+    {
+     "id": "q-019",
+     "chunk_ids": [
+      "structural:art-316:0",
+      "structural:art-90:0",
+      "structural:art-311:0",
+      "structural:art-304:0",
+      "structural:art-261:0"
+     ]
+    },
+    {
+     "id": "q-020",
+     "chunk_ids": [
+      "structural:art-651:0",
+      "structural:art-102:0",
+      "structural:art-649:0",
+      "structural:art-650:0",
+      "structural:art-618:0"
+     ]
+    },
+    {
+     "id": "q-021",
+     "chunk_ids": [
+      "structural:art-596:0",
+      "structural:art-504:0",
+      "structural:art-324:0",
+      "structural:art-323:0",
+      "structural:art-583:0"
+     ]
+    },
+    {
+     "id": "q-022",
+     "chunk_ids": [
+      "structural:art-438:0",
+      "structural:art-543:0",
+      "structural:art-587:0",
+      "structural:art-91:0",
+      "structural:art-549:0"
+     ]
+    },
+    {
+     "id": "q-023",
+     "chunk_ids": [
+      "structural:art-655-c:0",
+      "structural:art-655-c:2",
+      "structural:art-655-c:1",
+      "structural:art-655-b:0",
+      "structural:art-67:1"
+     ]
+    },
+    {
+     "id": "q-031",
+     "chunk_ids": [
+      "structural:art-607:0",
+      "structural:art-614:0",
+      "structural:art-602:0",
+      "structural:art-618:0",
+      "structural:art-611:0"
+     ]
+    },
+    {
+     "id": "q-032",
+     "chunk_ids": [
+      "structural:art-453:0",
+      "structural:art-110:0",
+      "structural:art-368:0",
+      "structural:art-585:0",
+      "structural:art-325:0"
+     ]
+    },
+    {
+     "id": "q-033",
+     "chunk_ids": [
+      "structural:art-254:0",
+      "structural:art-248:0",
+      "structural:art-250:0",
+      "structural:art-251:0",
+      "structural:art-249:0"
+     ]
+    },
+    {
+     "id": "q-034",
+     "chunk_ids": [
+      "structural:art-597:0",
+      "structural:art-368:0",
+      "structural:art-254:0",
+      "structural:art-596:0",
+      "structural:art-591:0"
+     ]
+    },
+    {
+     "id": "q-035",
+     "chunk_ids": [
+      "structural:art-127:0",
+      "structural:art-149:0",
+      "structural:art-294:0",
+      "structural:art-500:0",
+      "structural:art-47:0"
+     ]
+    },
+    {
+     "id": "q-036",
+     "chunk_ids": [
+      "structural:art-14:0",
+      "structural:art-11:0",
+      "structural:art-485:0",
+      "structural:art-485:1",
+      "structural:art-655:0"
+     ]
+    },
+    {
+     "id": "q-037",
+     "chunk_ids": [
+      "structural:art-328:0",
+      "structural:art-342-a:0",
+      "structural:art-565:0",
+      "structural:art-333:0",
+      "structural:art-327:0"
+     ]
+    },
+    {
+     "id": "q-038",
+     "chunk_ids": [
+      "structural:art-339:0",
+      "structural:art-656:0",
+      "structural:art-337:0",
+      "structural:art-582:0",
+      "structural:art-618:0"
+     ]
+    },
+    {
+     "id": "q-039",
+     "chunk_ids": [
+      "structural:art-166-a:0",
+      "structural:art-167-c:0",
+      "structural:art-167-b:0",
+      "structural:art-166-a:1",
+      "structural:art-168:0"
+     ]
+    },
+    {
+     "id": "q-040",
+     "chunk_ids": [
+      "structural:art-480:0",
+      "structural:art-486-a:0",
+      "structural:art-479:0",
+      "structural:art-30:0",
+      "structural:art-25:0"
+     ]
+    },
+    {
+     "id": "q-041",
+     "chunk_ids": [
+      "structural:art-422:0",
+      "structural:art-421:0",
+      "structural:art-423:0",
+      "structural:art-325:0",
+      "structural:art-257:0"
+     ]
+    },
+    {
+     "id": "q-042",
+     "chunk_ids": [
+      "structural:art-250:0",
+      "structural:art-252:0",
+      "structural:art-253:0",
+      "structural:art-438:0",
+      "structural:art-257:0"
+     ]
+    },
+    {
+     "id": "q-043",
+     "chunk_ids": [
+      "structural:art-324:0",
+      "structural:art-504:0",
+      "structural:art-288:0",
+      "structural:art-323:0",
+      "structural:art-141:0"
+     ]
+    },
+    {
+     "id": "q-044",
+     "chunk_ids": [
+      "structural:art-138:0",
+      "structural:art-346:0",
+      "structural:art-138:1",
+      "structural:art-139:0",
+      "structural:art-299:0"
+     ]
+    },
+    {
+     "id": "q-045",
+     "chunk_ids": [
+      "structural:art-596:0",
+      "structural:art-655-f:0",
+      "structural:art-325:0",
+      "structural:art-504:0",
+      "structural:art-324:0"
+     ]
+    },
+    {
+     "id": "q-046",
+     "chunk_ids": [
+      "structural:art-617:0",
+      "structural:art-618:0",
+      "structural:art-613:0",
+      "structural:art-621:0",
+      "structural:art-602:0"
+     ]
+    },
+    {
+     "id": "q-047",
+     "chunk_ids": [
+      "structural:art-663:0",
+      "structural:art-173:0",
+      "structural:art-175:0",
+      "structural:art-627-a:1",
+      "structural:art-143:0"
+     ]
+    },
+    {
+     "id": "q-048",
+     "chunk_ids": [
+      "structural:art-369:0",
+      "structural:art-365:0",
+      "structural:art-368:0",
+      "structural:art-441:0",
+      "structural:art-366:0"
+     ]
+    },
+    {
+     "id": "q-049",
+     "chunk_ids": [
+      "structural:art-421:0",
+      "structural:art-408:0",
+      "structural:art-418:0",
+      "structural:art-71:0",
+      "structural:art-438:0"
+     ]
+    },
+    {
+     "id": "q-050",
+     "chunk_ids": [
+      "structural:art-49:0",
+      "structural:art-64:0",
+      "structural:art-91:0",
+      "structural:art-507:0",
+      "structural:art-90:0"
+     ]
+    },
+    {
+     "id": "q-051",
+     "chunk_ids": [
+      "structural:art-377:0",
+      "structural:art-376:0",
+      "structural:art-371-a:0",
+      "structural:art-375:0",
+      "structural:art-380:0"
+     ]
+    },
+    {
+     "id": "q-052",
+     "chunk_ids": [
+      "structural:art-582:0",
+      "structural:art-580:0",
+      "structural:art-564:0",
+      "structural:art-565:0",
+      "structural:art-583:0"
+     ]
+    },
+    {
+     "id": "q-053",
+     "chunk_ids": [
+      "structural:art-391:0",
+      "structural:art-380:0",
+      "structural:art-387:0",
+      "structural:art-392:0",
+      "structural:art-371:0"
+     ]
+    },
+    {
+     "id": "q-061",
+     "chunk_ids": [
+      "structural:art-363:0",
+      "structural:art-364:0",
+      "structural:art-365:0",
+      "structural:art-623:0",
+      "structural:art-362:0"
+     ]
+    },
+    {
+     "id": "q-062",
+     "chunk_ids": [
+      "structural:art-307:0",
+      "structural:art-308:0",
+      "structural:art-309:0",
+      "structural:art-655-i:0",
+      "structural:art-2:2"
+     ]
+    },
+    {
+     "id": "q-063",
+     "chunk_ids": [
+      "structural:art-335:0",
+      "structural:art-334:0",
+      "structural:art-333:0",
+      "structural:art-341:0",
+      "structural:art-342-a:0"
+     ]
+    },
+    {
+     "id": "q-064",
+     "chunk_ids": [
+      "structural:art-184:1",
+      "structural:art-184:0",
+      "structural:art-186:0",
+      "structural:art-186:1",
+      "structural:art-175-a:0"
+     ]
+    },
+    {
+     "id": "q-065",
+     "chunk_ids": [
+      "structural:art-263:0",
+      "structural:art-234:0",
+      "structural:art-272:0",
+      "structural:art-228:0",
+      "structural:art-258:0"
+     ]
+    },
+    {
+     "id": "q-066",
+     "chunk_ids": [
+      "structural:art-560:0",
+      "structural:art-109:0",
+      "structural:art-109:2",
+      "structural:art-109:1",
+      "structural:art-558:0"
+     ]
+    },
+    {
+     "id": "q-067",
+     "chunk_ids": [
+      "structural:art-621:0",
+      "structural:art-620:0",
+      "structural:art-611:0",
+      "structural:art-649:0",
+      "structural:art-618:0"
+     ]
+    },
+    {
+     "id": "q-068",
+     "chunk_ids": [
+      "structural:art-629:1",
+      "structural:art-629:0",
+      "structural:art-631:0",
+      "structural:art-630:0",
+      "structural:art-628:0"
+     ]
+    },
+    {
+     "id": "q-069",
+     "chunk_ids": [
+      "structural:art-657:0",
+      "structural:art-316:0",
+      "structural:art-631:0",
+      "structural:art-627-a:1",
+      "structural:art-629:0"
+     ]
+    },
+    {
+     "id": "q-070",
+     "chunk_ids": [
+      "structural:art-650:0",
+      "structural:art-648:0",
+      "structural:art-649:0",
+      "structural:art-655-i:0",
+      "structural:art-304:0"
+     ]
+    },
+    {
+     "id": "q-071",
+     "chunk_ids": [
+      "structural:art-320:0",
+      "structural:art-469:0",
+      "structural:art-228:0",
+      "structural:art-465:0",
+      "structural:art-474:0"
+     ]
+    },
+    {
+     "id": "q-072",
+     "chunk_ids": [
+      "structural:art-376:0",
+      "structural:art-377:0",
+      "structural:art-380:0",
+      "structural:art-382:0",
+      "structural:art-375:0"
+     ]
+    },
+    {
+     "id": "q-073",
+     "chunk_ids": [
+      "structural:art-43:0",
+      "structural:art-355:0",
+      "structural:art-436:0",
+      "structural:art-362:0",
+      "structural:art-353:0"
+     ]
+    },
+    {
+     "id": "q-074",
+     "chunk_ids": [
+      "structural:art-166-a:0",
+      "structural:art-96-a:0",
+      "structural:art-166-a:1",
+      "structural:art-167-b:0",
+      "structural:art-167-c:0"
+     ]
+    },
+    {
+     "id": "q-075",
+     "chunk_ids": [
+      "structural:art-504:0",
+      "structural:art-257:0",
+      "structural:art-255:0",
+      "structural:art-256:0",
+      "structural:art-320:0"
+     ]
+    },
+    {
+     "id": "q-076",
+     "chunk_ids": [
+      "structural:art-275:0",
+      "structural:art-288:0",
+      "structural:art-276:0",
+      "structural:art-283:0",
+      "structural:art-267:0"
+     ]
+    },
+    {
+     "id": "q-077",
+     "chunk_ids": [
+      "structural:art-177:0",
+      "structural:art-200:0",
+      "structural:art-178-a:0",
+      "structural:art-176:0",
+      "structural:art-201:0"
+     ]
+    },
+    {
+     "id": "q-078",
+     "chunk_ids": [
+      "structural:art-449:0",
+      "structural:art-382:0",
+      "structural:art-659:0",
+      "structural:art-418:0",
+      "structural:art-587:0"
+     ]
+    },
+    {
+     "id": "q-079",
+     "chunk_ids": [
+      "structural:art-223:0",
+      "structural:art-222:0",
+      "structural:art-561:0",
+      "structural:art-221:0",
+      "structural:art-565:0"
+     ]
+    },
+    {
+     "id": "q-080",
+     "chunk_ids": [
+      "structural:art-338:0",
+      "structural:art-582:0",
+      "structural:art-341:0",
+      "structural:art-565:0",
+      "structural:art-660:0"
+     ]
+    },
+    {
+     "id": "q-081",
+     "chunk_ids": [
+      "structural:art-88:0",
+      "structural:art-89:1",
+      "structural:art-91:0",
+      "structural:art-89:0",
+      "structural:art-90:0"
+     ]
+    },
+    {
+     "id": "q-082",
+     "chunk_ids": [
+      "structural:art-178-a:0",
+      "structural:art-177:0",
+      "structural:art-49:0",
+      "structural:art-200:0",
+      "structural:art-205-a:0"
+     ]
+    },
+    {
+     "id": "q-083",
+     "chunk_ids": [
+      "structural:art-394:0",
+      "structural:art-143:0",
+      "structural:art-141:0",
+      "structural:art-140:0",
+      "structural:art-119:0"
+     ]
+    },
+    {
+     "id": "q-084",
+     "chunk_ids": [
+      "structural:art-276:0",
+      "structural:art-271:0",
+      "structural:art-288:0",
+      "structural:art-274:0",
+      "structural:art-267:0"
+     ]
+    },
+    {
+     "id": "q-091",
+     "chunk_ids": [
+      "structural:art-249:0",
+      "structural:art-593:0",
+      "structural:art-594:0",
+      "structural:art-255:0",
+      "structural:art-587:0"
+     ]
+    },
+    {
+     "id": "q-092",
+     "chunk_ids": [
+      "structural:art-2:8",
+      "structural:art-1:0",
+      "structural:art-2:0",
+      "structural:art-121:0",
+      "structural:art-151:0"
+     ]
+    },
+    {
+     "id": "q-093",
+     "chunk_ids": [
+      "structural:art-2:7",
+      "structural:art-2:6",
+      "structural:art-233:0",
+      "structural:art-2:0",
+      "structural:art-2:3"
+     ]
+    },
+    {
+     "id": "q-094",
+     "chunk_ids": [
+      "structural:art-2:1",
+      "structural:art-166:1",
+      "structural:art-167:0",
+      "structural:art-166:0",
+      "structural:art-171:0"
+     ]
+    },
+    {
+     "id": "q-095",
+     "chunk_ids": [
+      "structural:art-655-h:0",
+      "structural:art-304:0",
+      "structural:art-2:2",
+      "structural:art-655-x:1",
+      "structural:art-655-g:1"
+     ]
+    },
+    {
+     "id": "q-096",
+     "chunk_ids": [
+      "structural:art-515:0",
+      "structural:art-518:0",
+      "structural:art-526:0",
+      "structural:art-519:0",
+      "structural:art-522:0"
+     ]
+    },
+    {
+     "id": "q-097",
+     "chunk_ids": [
+      "structural:art-556:0",
+      "structural:art-553:0",
+      "structural:art-550:0",
+      "structural:art-558:0",
+      "structural:art-554:0"
+     ]
+    },
+    {
+     "id": "q-098",
+     "chunk_ids": [
+      "structural:art-2:7",
+      "structural:art-529:0",
+      "structural:art-228:0",
+      "structural:art-249:0",
+      "structural:art-235:0"
+     ]
+    },
+    {
+     "id": "q-099",
+     "chunk_ids": [
+      "structural:art-2:2",
+      "structural:art-655-i:0",
+      "structural:art-2:6",
+      "structural:art-655-g:1",
+      "structural:art-655-k:0"
+     ]
+    },
+    {
+     "id": "q-100",
+     "chunk_ids": [
+      "structural:art-2:1",
+      "structural:art-161:0",
+      "structural:art-160:0",
+      "structural:art-166:1",
+      "structural:art-170:0"
+     ]
+    },
+    {
+     "id": "q-101",
+     "chunk_ids": [
+      "structural:art-2:2",
+      "structural:art-304:0",
+      "structural:art-2:1",
+      "structural:art-305:0",
+      "structural:art-255:0"
+     ]
+    },
+    {
+     "id": "q-102",
+     "chunk_ids": [
+      "structural:art-2:2",
+      "structural:art-23:0",
+      "structural:art-191:0",
+      "structural:art-105:0",
+      "structural:art-2:1"
+     ]
+    },
+    {
+     "id": "q-103",
+     "chunk_ids": [
+      "structural:art-2:7",
+      "structural:art-2:0",
+      "structural:art-2:6",
+      "structural:art-149-a:0",
+      "structural:art-2:2"
+     ]
+    },
+    {
+     "id": "q-104",
+     "chunk_ids": [
+      "structural:art-2:2",
+      "structural:art-333:0",
+      "structural:art-328:0",
+      "structural:art-327:0",
+      "structural:art-634:0"
+     ]
+    },
+    {
+     "id": "q-105",
+     "chunk_ids": [
+      "structural:art-247:0",
+      "structural:art-294:0",
+      "structural:art-313:0",
+      "structural:art-2:1",
+      "structural:art-514:0"
+     ]
+    },
+    {
+     "id": "q-106",
+     "chunk_ids": [
+      "structural:art-25:0",
+      "structural:art-27:0",
+      "structural:art-25:1",
+      "structural:art-151:0",
+      "structural:art-68:0"
+     ]
+    }
+   ],
+   "rerank_cache": {
+    "hits": 1519,
+    "misses": 201
+   }
+  },
+  {
+   "name": "k_candidates_10",
+   "overlay": "config/ablations/k_candidates_10.yaml",
+   "config_hash": "f2ed351f4e0f",
+   "mode": "hybrid+rerank",
+   "chunking": "structural",
+   "k_candidates": 10,
+   "rerank_max_length": 2048,
+   "metrics": {
+    "all": {
+     "article": {
+      "n": 86,
+      "recall@1": 0.6782945736434108,
+      "recall@3": 0.8565891472868218,
+      "recall@5": 0.8856589147286822,
+      "mrr": 0.8313953488372093,
+      "pool_recall@10": 0.9031007751937985
+     },
+     "unit": {
+      "n": 86,
+      "recall@1": 0.6422480620155039,
+      "recall@3": 0.8348837209302326,
+      "recall@5": 0.863953488372093,
+      "mrr": 0.8023255813953488,
+      "pool_recall@10": 0.8813953488372093
+     }
+    },
+    "factual_single": {
+     "article": {
+      "n": 46,
+      "recall@1": 0.7608695652173914,
+      "recall@3": 0.8478260869565217,
+      "recall@5": 0.8695652173913043,
+      "mrr": 0.8025362318840579,
+      "pool_recall@10": 0.8913043478260869
+     },
+     "unit": {
+      "n": 46,
+      "recall@1": 0.6956521739130435,
+      "recall@3": 0.8043478260869565,
+      "recall@5": 0.8260869565217391,
+      "mrr": 0.7481884057971014,
+      "pool_recall@10": 0.8478260869565217
+     }
+    },
+    "multi_article": {
+     "article": {
+      "n": 20,
+      "recall@1": 0.31666666666666665,
+      "recall@3": 0.7333333333333333,
+      "recall@5": 0.8083333333333333,
+      "mrr": 0.8041666666666666,
+      "pool_recall@10": 0.8333333333333334
+     },
+     "unit": {
+      "n": 20,
+      "recall@1": 0.31166666666666665,
+      "recall@3": 0.74,
+      "recall@5": 0.8150000000000001,
+      "mrr": 0.8041666666666666,
+      "pool_recall@10": 0.8400000000000001
+     }
+    },
+    "deadline_or_value": {
+     "article": {
+      "n": 20,
+      "recall@1": 0.85,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 0.925,
+      "pool_recall@10": 1.0
+     },
+     "unit": {
+      "n": 20,
+      "recall@1": 0.85,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "mrr": 0.925,
+      "pool_recall@10": 1.0
+     }
+    },
+    "definitions_art2": {
+     "article": {
+      "n": 16,
+      "recall@1": 0.5,
+      "recall@3": 0.625,
+      "recall@5": 0.6875,
+      "mrr": 0.5677083333333334,
+      "pool_recall@10": 0.75
+     },
+     "unit": {
+      "n": 16,
+      "recall@1": 0.3125,
+      "recall@3": 0.5,
+      "recall@5": 0.5625,
+      "mrr": 0.4114583333333333,
+      "pool_recall@10": 0.625
+     }
+    }
+   },
+   "seconds_median": 0.319,
+   "records": [
+    {
+     "id": "q-001",
+     "chunk_ids": [
+      "structural:art-279:0",
+      "structural:art-234:0",
+      "structural:art-243:0",
+      "structural:art-242:0",
+      "structural:art-283:0"
+     ]
+    },
+    {
+     "id": "q-002",
+     "chunk_ids": [
+      "structural:art-354:0",
+      "structural:art-172:0",
+      "structural:art-96:0",
+      "structural:art-170:0",
+      "structural:art-168:0"
+     ]
+    },
+    {
+     "id": "q-003",
+     "chunk_ids": [
+      "structural:art-429:0",
+      "structural:art-398:0",
+      "structural:art-423:0",
+      "structural:art-430:0",
+      "structural:art-421:0"
+     ]
+    },
+    {
+     "id": "q-004",
+     "chunk_ids": [
+      "structural:art-9:0",
+      "structural:art-633:0",
+      "structural:art-8:0",
+      "structural:art-6:0",
+      "structural:art-138:0"
+     ]
+    },
+    {
+     "id": "q-005",
+     "chunk_ids": [
+      "structural:art-554:0",
+      "structural:art-559:0",
+      "structural:art-553:0",
+      "structural:art-193:0",
+      "structural:art-2:1"
+     ]
+    },
+    {
+     "id": "q-006",
+     "chunk_ids": [
+      "structural:art-490:0",
+      "structural:art-480:0",
+      "structural:art-489:0",
+      "structural:art-454:0",
+      "structural:art-456:0"
+     ]
+    },
+    {
+     "id": "q-007",
+     "chunk_ids": [
+      "structural:art-207:0",
+      "structural:art-665:0",
+      "structural:art-665:1",
+      "structural:art-186:0",
+      "structural:art-219:0"
+     ]
+    },
+    {
+     "id": "q-008",
+     "chunk_ids": [
+      "structural:art-440:0",
+      "structural:art-443:0",
+      "structural:art-441:0",
+      "structural:art-325:0",
+      "structural:art-545:0"
+     ]
+    },
+    {
+     "id": "q-009",
+     "chunk_ids": [
+      "structural:art-662:0",
+      "structural:art-665:0",
+      "structural:art-207:0",
+      "structural:art-205:0",
+      "structural:art-665:1"
+     ]
+    },
+    {
+     "id": "q-010",
+     "chunk_ids": [
+      "structural:art-346:0",
+      "structural:art-138:0",
+      "structural:art-343:0",
+      "structural:art-138:1",
+      "structural:art-139:0"
+     ]
+    },
+    {
+     "id": "q-011",
+     "chunk_ids": [
+      "structural:art-252:0",
+      "structural:art-250:0",
+      "structural:art-257:0",
+      "structural:art-254:0",
+      "structural:art-592:0"
+     ]
+    },
+    {
+     "id": "q-012",
+     "chunk_ids": [
+      "structural:art-278:0",
+      "structural:art-280:0",
+      "structural:art-582:0",
+      "structural:art-283:0",
+      "structural:art-243:0"
+     ]
+    },
+    {
+     "id": "q-013",
+     "chunk_ids": [
+      "structural:art-360:0",
+      "structural:art-436:0",
+      "structural:art-142:0",
+      "structural:art-582:0",
+      "structural:art-636:0"
+     ]
+    },
+    {
+     "id": "q-014",
+     "chunk_ids": [
+      "structural:art-344:0",
+      "structural:art-115:0",
+      "structural:art-343:0",
+      "structural:art-323:0",
+      "structural:art-109:0"
+     ]
+    },
+    {
+     "id": "q-015",
+     "chunk_ids": [
+      "structural:art-222:0",
+      "structural:art-292:0",
+      "structural:art-219:0",
+      "structural:art-561:0",
+      "structural:art-671-a:0"
+     ]
+    },
+    {
+     "id": "q-016",
+     "chunk_ids": [
+      "structural:art-583:0",
+      "structural:art-595:0",
+      "structural:art-596:0",
+      "structural:art-598:0",
+      "structural:art-255:0"
+     ]
+    },
+    {
+     "id": "q-017",
+     "chunk_ids": [
+      "structural:art-271:0",
+      "structural:art-260:0",
+      "structural:art-285:0",
+      "structural:art-243:0",
+      "structural:art-250:0"
+     ]
+    },
+    {
+     "id": "q-018",
+     "chunk_ids": [
+      "structural:art-244:0",
+      "structural:art-243:0",
+      "structural:art-621:0",
+      "structural:art-96:0",
+      "structural:art-235:0"
+     ]
+    },
+    {
+     "id": "q-019",
+     "chunk_ids": [
+      "structural:art-316:0",
+      "structural:art-304:0",
+      "structural:art-671-a:0",
+      "structural:art-23:0",
+      "structural:art-302:0"
+     ]
+    },
+    {
+     "id": "q-020",
+     "chunk_ids": [
+      "structural:art-651:0",
+      "structural:art-102:0",
+      "structural:art-649:0",
+      "structural:art-618:0",
+      "structural:art-650:0"
+     ]
+    },
+    {
+     "id": "q-021",
+     "chunk_ids": [
+      "structural:art-596:0",
+      "structural:art-323:0",
+      "structural:art-504:0",
+      "structural:art-324:0",
+      "structural:art-583:0"
+     ]
+    },
+    {
+     "id": "q-022",
+     "chunk_ids": [
+      "structural:art-438:0",
+      "structural:art-543:0",
+      "structural:art-587:0",
+      "structural:art-23:0",
+      "structural:art-91:0"
+     ]
+    },
+    {
+     "id": "q-023",
+     "chunk_ids": [
+      "structural:art-655-c:0",
+      "structural:art-655-c:2",
+      "structural:art-655-c:1",
+      "structural:art-67:1",
+      "structural:art-655-b:0"
+     ]
+    },
+    {
+     "id": "q-031",
+     "chunk_ids": [
+      "structural:art-607:0",
+      "structural:art-602:0",
+      "structural:art-618:0",
+      "structural:art-611:0",
+      "structural:art-615:0"
+     ]
+    },
+    {
+     "id": "q-032",
+     "chunk_ids": [
+      "structural:art-453:0",
+      "structural:art-110:0",
+      "structural:art-627-a:1",
+      "structural:art-325:0",
+      "structural:art-585:0"
+     ]
+    },
+    {
+     "id": "q-033",
+     "chunk_ids": [
+      "structural:art-254:0",
+      "structural:art-250:0",
+      "structural:art-248:0",
+      "structural:art-96:0",
+      "structural:art-251:0"
+     ]
+    },
+    {
+     "id": "q-034",
+     "chunk_ids": [
+      "structural:art-597:0",
+      "structural:art-368:0",
+      "structural:art-254:0",
+      "structural:art-245:0",
+      "structural:art-590:0"
+     ]
+    },
+    {
+     "id": "q-035",
+     "chunk_ids": [
+      "structural:art-127:0",
+      "structural:art-149:0",
+      "structural:art-294:0",
+      "structural:art-500:0",
+      "structural:art-47:0"
+     ]
+    },
+    {
+     "id": "q-036",
+     "chunk_ids": [
+      "structural:art-14:0",
+      "structural:art-485:0",
+      "structural:art-11:0",
+      "structural:art-485:1",
+      "structural:art-591:0"
+     ]
+    },
+    {
+     "id": "q-037",
+     "chunk_ids": [
+      "structural:art-328:0",
+      "structural:art-342-a:0",
+      "structural:art-565:0",
+      "structural:art-327:0",
+      "structural:art-2:2"
+     ]
+    },
+    {
+     "id": "q-038",
+     "chunk_ids": [
+      "structural:art-339:0",
+      "structural:art-656:0",
+      "structural:art-337:0",
+      "structural:art-582:0",
+      "structural:art-338:0"
+     ]
+    },
+    {
+     "id": "q-039",
+     "chunk_ids": [
+      "structural:art-166-a:0",
+      "structural:art-167-c:0",
+      "structural:art-167-b:0",
+      "structural:art-168:0",
+      "structural:art-166:1"
+     ]
+    },
+    {
+     "id": "q-040",
+     "chunk_ids": [
+      "structural:art-480:0",
+      "structural:art-486-a:0",
+      "structural:art-25:0",
+      "structural:art-292:0",
+      "structural:art-451:0"
+     ]
+    },
+    {
+     "id": "q-041",
+     "chunk_ids": [
+      "structural:art-325:0",
+      "structural:art-422:0",
+      "structural:art-421:0",
+      "structural:art-423:0",
+      "structural:art-416:0"
+     ]
+    },
+    {
+     "id": "q-042",
+     "chunk_ids": [
+      "structural:art-250:0",
+      "structural:art-252:0",
+      "structural:art-253:0",
+      "structural:art-257:0",
+      "structural:art-91:0"
+     ]
+    },
+    {
+     "id": "q-043",
+     "chunk_ids": [
+      "structural:art-324:0",
+      "structural:art-323:0",
+      "structural:art-288:0",
+      "structural:art-141:0",
+      "structural:art-325:0"
+     ]
+    },
+    {
+     "id": "q-044",
+     "chunk_ids": [
+      "structural:art-138:0",
+      "structural:art-346:0",
+      "structural:art-138:1",
+      "structural:art-139:0",
+      "structural:art-486-a:2"
+     ]
+    },
+    {
+     "id": "q-045",
+     "chunk_ids": [
+      "structural:art-596:0",
+      "structural:art-325:0",
+      "structural:art-655-f:0",
+      "structural:art-324:0",
+      "structural:art-157:0"
+     ]
+    },
+    {
+     "id": "q-046",
+     "chunk_ids": [
+      "structural:art-617:0",
+      "structural:art-618:0",
+      "structural:art-613:0",
+      "structural:art-602:0",
+      "structural:art-611:0"
+     ]
+    },
+    {
+     "id": "q-047",
+     "chunk_ids": [
+      "structural:art-663:0",
+      "structural:art-173:0",
+      "structural:art-627-a:1",
+      "structural:art-175:0",
+      "structural:art-304:0"
+     ]
+    },
+    {
+     "id": "q-048",
+     "chunk_ids": [
+      "structural:art-369:0",
+      "structural:art-365:0",
+      "structural:art-368:0",
+      "structural:art-366:0",
+      "structural:art-362:0"
+     ]
+    },
+    {
+     "id": "q-049",
+     "chunk_ids": [
+      "structural:art-421:0",
+      "structural:art-408:0",
+      "structural:art-71:0",
+      "structural:art-423:0",
+      "structural:art-430:0"
+     ]
+    },
+    {
+     "id": "q-050",
+     "chunk_ids": [
+      "structural:art-49:0",
+      "structural:art-64:0",
+      "structural:art-91:0",
+      "structural:art-507:0",
+      "structural:art-88:0"
+     ]
+    },
+    {
+     "id": "q-051",
+     "chunk_ids": [
+      "structural:art-377:0",
+      "structural:art-376:0",
+      "structural:art-382:0",
+      "structural:art-375:0",
+      "structural:art-380:0"
+     ]
+    },
+    {
+     "id": "q-052",
+     "chunk_ids": [
+      "structural:art-582:0",
+      "structural:art-580:0",
+      "structural:art-564:0",
+      "structural:art-562:0",
+      "structural:art-574:0"
+     ]
+    },
+    {
+     "id": "q-053",
+     "chunk_ids": [
+      "structural:art-391:0",
+      "structural:art-380:0",
+      "structural:art-387:0",
+      "structural:art-392:0",
+      "structural:art-371:0"
+     ]
+    },
+    {
+     "id": "q-061",
+     "chunk_ids": [
+      "structural:art-363:0",
+      "structural:art-364:0",
+      "structural:art-365:0",
+      "structural:art-362:0",
+      "structural:art-366:0"
+     ]
+    },
+    {
+     "id": "q-062",
+     "chunk_ids": [
+      "structural:art-307:0",
+      "structural:art-655-i:0",
+      "structural:art-308:0",
+      "structural:art-309:0",
+      "structural:art-655-o:0"
+     ]
+    },
+    {
+     "id": "q-063",
+     "chunk_ids": [
+      "structural:art-335:0",
+      "structural:art-334:0",
+      "structural:art-341:0",
+      "structural:art-342-a:0",
+      "structural:art-327:0"
+     ]
+    },
+    {
+     "id": "q-064",
+     "chunk_ids": [
+      "structural:art-186:0",
+      "structural:art-184:0",
+      "structural:art-184:1",
+      "structural:art-186:1",
+      "structural:art-175-a:0"
+     ]
+    },
+    {
+     "id": "q-065",
+     "chunk_ids": [
+      "structural:art-263:0",
+      "structural:art-228:0",
+      "structural:art-258:0",
+      "structural:art-267:0",
+      "structural:art-279:0"
+     ]
+    },
+    {
+     "id": "q-066",
+     "chunk_ids": [
+      "structural:art-560:0",
+      "structural:art-109:1",
+      "structural:art-109:0",
+      "structural:art-109:2",
+      "structural:art-558:0"
+     ]
+    },
+    {
+     "id": "q-067",
+     "chunk_ids": [
+      "structural:art-621:0",
+      "structural:art-620:0",
+      "structural:art-611:0",
+      "structural:art-618:0",
+      "structural:art-649:0"
+     ]
+    },
+    {
+     "id": "q-068",
+     "chunk_ids": [
+      "structural:art-629:1",
+      "structural:art-629:0",
+      "structural:art-631:0",
+      "structural:art-630:0",
+      "structural:art-628:0"
+     ]
+    },
+    {
+     "id": "q-069",
+     "chunk_ids": [
+      "structural:art-657:0",
+      "structural:art-316:0",
+      "structural:art-631:0",
+      "structural:art-629:0",
+      "structural:art-283:0"
+     ]
+    },
+    {
+     "id": "q-070",
+     "chunk_ids": [
+      "structural:art-650:0",
+      "structural:art-648:0",
+      "structural:art-649:0",
+      "structural:art-109:1",
+      "structural:art-109:0"
+     ]
+    },
+    {
+     "id": "q-071",
+     "chunk_ids": [
+      "structural:art-320:0",
+      "structural:art-228:0",
+      "structural:art-465:0",
+      "structural:art-474:0",
+      "structural:art-283:0"
+     ]
+    },
+    {
+     "id": "q-072",
+     "chunk_ids": [
+      "structural:art-376:0",
+      "structural:art-377:0",
+      "structural:art-382:0",
+      "structural:art-380:0",
+      "structural:art-375:0"
+     ]
+    },
+    {
+     "id": "q-073",
+     "chunk_ids": [
+      "structural:art-43:0",
+      "structural:art-355:0",
+      "structural:art-436:0",
+      "structural:art-362:0",
+      "structural:art-353:0"
+     ]
+    },
+    {
+     "id": "q-074",
+     "chunk_ids": [
+      "structural:art-166-a:0",
+      "structural:art-96-a:0",
+      "structural:art-166:1",
+      "structural:art-166-a:1",
+      "structural:art-167-b:0"
+     ]
+    },
+    {
+     "id": "q-075",
+     "chunk_ids": [
+      "structural:art-504:0",
+      "structural:art-257:0",
+      "structural:art-255:0",
+      "structural:art-325:0",
+      "structural:art-256:0"
+     ]
+    },
+    {
+     "id": "q-076",
+     "chunk_ids": [
+      "structural:art-275:0",
+      "structural:art-288:0",
+      "structural:art-276:0",
+      "structural:art-267:0",
+      "structural:art-274:0"
+     ]
+    },
+    {
+     "id": "q-077",
+     "chunk_ids": [
+      "structural:art-177:0",
+      "structural:art-200:0",
+      "structural:art-178-a:0",
+      "structural:art-176:0",
+      "structural:art-205-a:0"
+     ]
+    },
+    {
+     "id": "q-078",
+     "chunk_ids": [
+      "structural:art-449:0",
+      "structural:art-382:0",
+      "structural:art-587:0",
+      "structural:art-371:0",
+      "structural:art-438:0"
+     ]
+    },
+    {
+     "id": "q-079",
+     "chunk_ids": [
+      "structural:art-223:0",
+      "structural:art-222:0",
+      "structural:art-565:0",
+      "structural:art-224:0",
+      "structural:art-212:0"
+     ]
+    },
+    {
+     "id": "q-080",
+     "chunk_ids": [
+      "structural:art-338:0",
+      "structural:art-582:0",
+      "structural:art-341:0",
+      "structural:art-565:0",
+      "structural:art-660:0"
+     ]
+    },
+    {
+     "id": "q-081",
+     "chunk_ids": [
+      "structural:art-88:0",
+      "structural:art-89:1",
+      "structural:art-91:0",
+      "structural:art-90:0",
+      "structural:art-83:0"
+     ]
+    },
+    {
+     "id": "q-082",
+     "chunk_ids": [
+      "structural:art-178-a:0",
+      "structural:art-177:0",
+      "structural:art-49:0",
+      "structural:art-200:0",
+      "structural:art-205-a:0"
+     ]
+    },
+    {
+     "id": "q-083",
+     "chunk_ids": [
+      "structural:art-394:0",
+      "structural:art-141:0",
+      "structural:art-140:0",
+      "structural:art-119:0",
+      "structural:art-85:0"
+     ]
+    },
+    {
+     "id": "q-084",
+     "chunk_ids": [
+      "structural:art-276:0",
+      "structural:art-271:0",
+      "structural:art-288:0",
+      "structural:art-274:0",
+      "structural:art-267:0"
+     ]
+    },
+    {
+     "id": "q-091",
+     "chunk_ids": [
+      "structural:art-249:0",
+      "structural:art-593:0",
+      "structural:art-255:0",
+      "structural:art-254:0",
+      "structural:art-238:0"
+     ]
+    },
+    {
+     "id": "q-092",
+     "chunk_ids": [
+      "structural:art-2:8",
+      "structural:art-1:0",
+      "structural:art-2:0",
+      "structural:art-2:7",
+      "structural:art-121:0"
+     ]
+    },
+    {
+     "id": "q-093",
+     "chunk_ids": [
+      "structural:art-2:7",
+      "structural:art-2:6",
+      "structural:art-233:0",
+      "structural:art-2:0",
+      "structural:art-2:3"
+     ]
+    },
+    {
+     "id": "q-094",
+     "chunk_ids": [
+      "structural:art-2:1",
+      "structural:art-166:1",
+      "structural:art-167:0",
+      "structural:art-166:0",
+      "structural:art-171:0"
+     ]
+    },
+    {
+     "id": "q-095",
+     "chunk_ids": [
+      "structural:art-655-h:0",
+      "structural:art-304:0",
+      "structural:art-2:2",
+      "structural:art-655-x:1",
+      "structural:art-655-g:1"
+     ]
+    },
+    {
+     "id": "q-096",
+     "chunk_ids": [
+      "structural:art-515:0",
+      "structural:art-518:0",
+      "structural:art-526:0",
+      "structural:art-519:0",
+      "structural:art-522:0"
+     ]
+    },
+    {
+     "id": "q-097",
+     "chunk_ids": [
+      "structural:art-556:0",
+      "structural:art-553:0",
+      "structural:art-550:0",
+      "structural:art-558:0",
+      "structural:art-554:0"
+     ]
+    },
+    {
+     "id": "q-098",
+     "chunk_ids": [
+      "structural:art-529:0",
+      "structural:art-228:0",
+      "structural:art-235:0",
+      "structural:art-283:0",
+      "structural:art-248:0"
+     ]
+    },
+    {
+     "id": "q-099",
+     "chunk_ids": [
+      "structural:art-2:2",
+      "structural:art-655-o:0",
+      "structural:art-655-i:0",
+      "structural:art-655-k:0",
+      "structural:art-655-p:0"
+     ]
+    },
+    {
+     "id": "q-100",
+     "chunk_ids": [
+      "structural:art-2:1",
+      "structural:art-160:0",
+      "structural:art-166:1",
+      "structural:art-170:0",
+      "structural:art-166:0"
+     ]
+    },
+    {
+     "id": "q-101",
+     "chunk_ids": [
+      "structural:art-2:2",
+      "structural:art-304:0",
+      "structural:art-2:1",
+      "structural:art-305:0",
+      "structural:art-255:0"
+     ]
+    },
+    {
+     "id": "q-102",
+     "chunk_ids": [
+      "structural:art-109:0",
+      "structural:art-2:1",
+      "structural:art-105:0",
+      "structural:art-104:0",
+      "structural:art-302:0"
+     ]
+    },
+    {
+     "id": "q-103",
+     "chunk_ids": [
+      "structural:art-2:0",
+      "structural:art-2:6",
+      "structural:art-2:7",
+      "structural:art-149-a:0",
+      "structural:art-2:2"
+     ]
+    },
+    {
+     "id": "q-104",
+     "chunk_ids": [
+      "structural:art-2:2",
+      "structural:art-327:0",
+      "structural:art-634:0",
+      "structural:art-283:0",
+      "structural:art-342-a:0"
+     ]
+    },
+    {
+     "id": "q-105",
+     "chunk_ids": [
+      "structural:art-247:0",
+      "structural:art-294:0",
+      "structural:art-313:0",
+      "structural:art-2:1",
+      "structural:art-467:0"
+     ]
+    },
+    {
+     "id": "q-106",
+     "chunk_ids": [
+      "structural:art-25:0",
+      "structural:art-27:0",
+      "structural:art-25:1",
+      "structural:art-127:0",
+      "structural:art-21:0"
+     ]
+    }
+   ],
+   "rerank_cache": {
+    "hits": 860,
+    "misses": 0
+   }
+  }
+ ],
+ "pipeline": null,
+ "judge": "TBD: judge not run (no Gemini quota, ADR-005); use --judge",
+ "calibration": {
+  "items": 40,
+  "validated": 20
+ }
+}
