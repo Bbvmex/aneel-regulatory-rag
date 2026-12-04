@@ -11,7 +11,7 @@ from aneel_rag.ingest.models import Unit
 def build_chunks(units: list[Unit], cfg: ChunkingConfig) -> list[Chunk]:
     if cfg.strategy == "fixed":
         return chunk_fixed(units, cfg.fixed_size, cfg.fixed_overlap)
-    return chunk_structural(units, cfg.max_chars)
+    return chunk_structural(units, cfg.max_chars, cfg.per_inciso_articles)
 
 
 def load_units(path: Path) -> list[Unit]:

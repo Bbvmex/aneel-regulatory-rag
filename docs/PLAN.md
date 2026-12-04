@@ -25,7 +25,7 @@ Lista fixa: atualizada a cada mudança, até a Fase 5 ser concluída.
 - [x] **Dono:** validar as 6 perguntas de definições do Art. 2 (`q-091` a `q-096`, lote 4). Feito em 2026-12-01.
 - [x] **Dono:** rotular `eval/judge_calibration.jsonl` (18 fiéis, 2 não fiéis). Feito em 2026-12-02.
 - [x] **Claude:** rodar `make eval ARGS="--judge"` e commitar o relatório: `eval/reports/2026-12-02_d5cdf70_fd0488cff3b0.md`.
-- [ ] **Dono:** encerrar ou levar adiante as decisões 27 e 30, conforme o recall do recorte de definições nesse relatório (decisão 63).
+- [x] **Dono:** encerrar ou levar adiante as decisões 27 e 30 (decisão 63). Levadas adiante: um chunk por inciso (decisão 70).
 - [ ] **Dono:** decidir o que fazer com o juiz, dada a concordância medida nesse relatório (acurácia 80,0%, kappa 0,231). Decisão 64 em reavaliação: ver decisões 65 a 69.
 - [x] **Claude:** reclassificar c-011 (fiel) e c-015 (não fiel) pela definição da decisão 65. Feito em 2026-12-02, a pedido do dono.
 - [x] **Claude:** lote 5 do dataset, com 10 definições do Art. 2 e 4 conceitos ausentes da norma (decisão 68): `q-097` a `q-110`.
@@ -34,7 +34,9 @@ Lista fixa: atualizada a cada mudança, até a Fase 5 ser concluída.
 - [ ] **Dono:** rotular os itens novos da calibração (decisão 67).
 - [x] **Claude:** teste do idioma do juiz (decisão 69, B). A instrução em PT-BR não melhorou a concordância; os prompts padrão ficam. Detalhes no PR #12.
 - [x] **Claude:** medição do pool das definições e simulação de um chunk por inciso, só CPU (decisão 69, C). A simulação pôs no pool definições que o índice atual não alcança e não mudou o recall das perguntas fora do Art. 2. Detalhes no PR #12; números só entram em docs depois de um relatório.
-- [ ] **Dono:** decidir se implementa um chunk por inciso no Art. 2 (decisões 27 e 30), à luz da simulação.
+- [x] **Dono:** decidir se implementa um chunk por inciso no Art. 2 (decisões 27 e 30). Aprovado em 2026-12-03; implementado e medido na `feat/art2-per-inciso` (decisão 70).
+- [x] **Claude:** gerar as respostas do lote 5 (`q-097` a `q-110`): `eval/reports/2026-12-03_4e296f2_1797da173f2e.md`.
+- [ ] **Claude:** rodar o juiz sobre esse relatório quando o `gemini-3.1-flash-lite` sair do 503 (`make eval ARGS="--judge"`; respostas em cache).
 - [x] **Claude:** repetir as ablações de retrieval na `fix/hybrid-tiebreak` (decisão 69, D): `eval/reports/2026-12-02_af1304b_fd0488cff3b0_partial.md`. O top 5 da configuração principal não mudou nas 76 perguntas antigas.
 - [ ] **Claude:** correção do contexto do juiz, que exige reavaliar todas as respostas (decisão 66). Planejada, ainda não autorizada.
 - [ ] **Dono:** definir `eval/thresholds.yaml` a partir desse relatório; aí `make eval-gate` passa a valer.
@@ -115,6 +117,7 @@ Lista fixa: atualizada a cada mudança, até a Fase 5 ser concluída.
 | 67 | **Mais negativos na calibração** (dono, 2026-12-02): cerca de 10 respostas reais com chance de serem não fiéis (juiz abaixo de 1,0 ou sem citar a unidade esperada) e cerca de 10 perturbações controladas de respostas corretas (prazo ou valor trocado, condição removida, entidade trocada). Entram em draft; o dono rotula. O relatório passa a trazer o intervalo de bootstrap do kappa e a taxa de detecção de não fiéis. | `eval/judge_calibration.jsonl`, `eval/metrics.py` |
 | 68 | **Lote 5, definições** (dono, 2026-12-02): 10 perguntas `factual_single` sobre incisos do Art. 2 ainda não usados (sorteio com seed, como no lote 4) e 4 `unanswerable` que perguntam explicitamente o conceito de um termo que a norma não define. Novo recorte `definitions_unanswerable`. **Exceção autorizada pelo dono à regra de draft:** os itens entram com `validated`/`bbvmex` pré-preenchidos e o dono os revisa depois; o campo `notes` registra isso. | ADR-007, `eval/schema.py`, `eval/dataset.jsonl` (lote 5) |
 | 69 | **Testes planejados** (dono, 2026-12-02): (B) idioma do juiz, prompts padrão do RAGAS contra prompts com instrução em PT-BR, nos itens de calibração e com cache separado; (C) posição da definição certa no pool de 20 candidatos por modo e simulação de um chunk por inciso do Art. 2 em coleção temporária do Qdrant, só CPU; (D) ablações de retrieval repetidas na `fix/hybrid-tiebreak` (hybrid determinístico). | PR #12, PR #13 |
+| 70 | **Um chunk por inciso no Art. 2** (dono, 2026-12-03; fecha as decisões 27 e 30): no chunking estrutural, os artigos listados em `chunking.per_inciso_articles` (só `art-2`) viram um chunk por inciso do caput, com suas alíneas e o caput como contexto, sem o limite de `max_chars`. Relatório `eval/reports/2026-12-03_4e296f2_1797da173f2e.md` (110 itens, sem juiz) contra `2026-12-02_af1304b_fd0488cff3b0_partial.md` (mesmos 86 itens respondíveis, chunks antigos): recall@5 de artigo da configuração principal de 90,9% para 94,4%; recorte `definitions_art2` de 75,0% para 93,8% (n=16); pool de artigo de 93,0% para 96,5%. No pipeline, das 16 definições só q-105 (fora do top 5) e q-099 (trecho certo recuperado, citação inválida duas vezes) se abstiveram; os 4 conceitos ausentes da norma foram recusados. O juiz não rodou: o `gemini-3.1-flash-lite` respondeu 503 (alta demanda) em duas tentativas. | `config/default.yaml`, `src/aneel_rag/chunking/structural.py`, PR #14 |
 
 ---
 

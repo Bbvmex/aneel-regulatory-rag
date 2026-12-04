@@ -33,6 +33,7 @@ retrieval:
 chunking:
   strategy: structural                 # structural | fixed
   max_chars: 3000                      # structural: split articles longer than this
+  per_inciso_articles: [art-2]         # structural: one chunk per inciso (definitions, decision 70)
   fixed_size: 1000                     # fixed (ablation only): window size in characters
   fixed_overlap: 200
 
