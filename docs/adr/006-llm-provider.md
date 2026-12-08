@@ -34,9 +34,9 @@ judge for phase 5 must stay fixed while the generator changes, or the comparison
   that the API was down.
 - **Models.** The generator was `gemini-3.8-flash` (GA, fixed ID), also used by `grade_context`
   in the MVP; since phase 5 it is a local llama.cpp model (ADR-008). The judge was `gemini-3.1-pro-preview`, the only Pro
-  tier (no stable Pro existed); since 2026-12-01 it is `gemini-3.1-flash-lite` (GA, fixed ID), because
-  the free tier gives the Pro preview a quota of 0 and rejects judge-sized prompts on the main
-  Flash models (see "Judge swap" below). Risk: a provider can
+  tier (no stable Pro existed); it was `gemini-3.1-flash-lite` (GA, fixed ID) from 2026-12-01, and since 2026-12-08 it is
+  `gemini-3.6-flash` (fixed ID), because the free tier gives the Pro preview a quota of 0 and
+  returns HTTP 503 on judge-sized prompts for some Flash models (see "Judge swap" below). Risk: a provider can
   change behavior or withdraw a model. Mitigations: the judge cache is keyed by `judge_model_id`, the judge is calibrated against human
   labels, the ID is written in every report, and `make smoke` fails when the endpoint no longer
   serves a configured model. **`-latest` aliases are forbidden**: `settings.py` rejects any
@@ -63,6 +63,14 @@ judge for phase 5 must stay fixed while the generator changes, or the comparison
   ID) answered the same prompt. It is the weakest of the three as a judge; the calibration against
   human labels is what says whether its scores can be trusted. Paying for a stronger judge is
   ruled out: the project has a permanent zero-spending rule (decision 61).
+- **Third swap (2026-12-08): `gemini-3.6-flash`.** `gemini-3.1-flash-lite` returned HTTP 503 on
+  every judge call from 2026-12-03 to 2026-12-08. A probe sent one judge-sized prompt to each
+  free model with a fixed ID: `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite` and
+  `gemini-3-flash-preview` answered; `gemini-3.1-flash-lite`, `gemini-3.7-flash`,
+  `gemini-3.8-flash` and both `gemma-4` models returned 503; `gemini-2.5-*` returned 404. The user
+  chose `gemini-3.6-flash`: a Flash model rather than Flash-Lite, and not a preview. The judge
+  cache is keyed by model ID, so every answer is judged again and the judge-human agreement is
+  measured anew on the 40 labeled items.
 
 ## Alternatives considered
 - **Google's native SDK.** Better feature coverage for Gemini, but llama.cpp would need a second
