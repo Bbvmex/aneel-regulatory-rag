@@ -6,7 +6,7 @@
 
 ## Status
 
-_Atualizado em 2026-12-08._
+_Atualizado em 2026-12-09._
 
 | Fase | Estado | Referência |
 |---|---|---|
@@ -36,7 +36,7 @@ Lista fixa: atualizada a cada mudança. Os itens abertos abaixo bloqueiam o fech
 - [x] **Claude:** medição do pool das definições e simulação de um chunk por inciso, só CPU (decisão 69, C). A simulação pôs no pool definições que o índice atual não alcança e não mudou o recall das perguntas fora do Art. 2. Detalhes no PR #12; números só entram em docs depois de um relatório.
 - [x] **Dono:** decidir se implementa um chunk por inciso no Art. 2 (decisões 27 e 30). Aprovado em 2026-12-03; implementado e medido na `feat/art2-per-inciso` (decisão 70).
 - [x] **Claude:** gerar as respostas do lote 5 (`q-097` a `q-110`): `eval/reports/2026-12-03_4e296f2_1797da173f2e.md`.
-- [ ] **Claude:** rodar o juiz sobre esse relatório (`make eval ARGS="--judge"`; respostas em cache). O `gemini-3.1-flash-lite` ficou em 503 de 03/12 a 08/12; o juiz agora é o `gemini-3.6-flash` (decisão 72).
+- [ ] **Claude:** rodar o juiz sobre esse relatório (`make eval ARGS="--judge"`; respostas em cache). O `gemini-3.1-flash-lite` ficou em 503 de 03/12 a 08/12; depois o juiz foi o `gemini-3.6-flash` (decisão 72) e agora é o `nvidia/nemotron-3-ultra-550b-a55b` (decisão 73).
 - [x] **Claude:** repetir as ablações de retrieval na `fix/hybrid-tiebreak` (decisão 69, D): `eval/reports/2026-12-02_af1304b_fd0488cff3b0_partial.md`. O top 5 da configuração principal não mudou nas 76 perguntas antigas.
 - [ ] **Claude:** correção do contexto do juiz, que exige reavaliar todas as respostas (decisão 66). Planejada, ainda não autorizada.
 - [ ] **Dono:** definir `eval/thresholds.yaml` a partir desse relatório; aí `make eval-gate` passa a valer.
@@ -120,6 +120,7 @@ Lista fixa: atualizada a cada mudança. Os itens abertos abaixo bloqueiam o fech
 | 70 | **Um chunk por inciso no Art. 2** (dono, 2026-12-03; fecha as decisões 27 e 30): no chunking estrutural, os artigos listados em `chunking.per_inciso_articles` (só `art-2`) viram um chunk por inciso do caput, com suas alíneas e o caput como contexto, sem o limite de `max_chars`. Relatório `eval/reports/2026-12-03_4e296f2_1797da173f2e.md` (110 itens, sem juiz) contra `2026-12-02_af1304b_fd0488cff3b0_partial.md` (mesmos 86 itens respondíveis, chunks antigos): recall@5 de artigo da configuração principal de 90,9% para 94,4%; recorte `definitions_art2` de 75,0% para 93,8% (n=16); pool de artigo de 93,0% para 96,5%. No pipeline, das 16 definições só q-105 (fora do top 5) e q-099 (trecho certo recuperado, citação inválida duas vezes) se abstiveram; os 4 conceitos ausentes da norma foram recusados. O juiz não rodou: o `gemini-3.1-flash-lite` respondeu 503 (alta demanda) em duas tentativas. | `config/default.yaml`, `src/aneel_rag/chunking/structural.py`, PR #14 |
 | 71 | **Rótulos da calibração ampliada** (dono, 2026-12-07): `c-021` a `c-040` rotulados e `validated`, com 40 itens validados no total. O dono também mudou o rótulo de `c-010` (`q-040`) de não fiel para fiel. A concordância do relatório de 2026-12-02 usou o rótulo antigo e não é comparável à próxima medição. |
 | 72 | **Terceira troca do juiz** (dono, 2026-12-08): `gemini-3.1-flash-lite` → `gemini-3.6-flash` (ID fixo). O Flash-Lite deu HTTP 503 em todas as chamadas de 03/12 a 08/12. Numa sondagem com um prompt do tamanho do juiz, responderam `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite` e `gemini-3-flash-preview`; os demais deram 503 ou 404. O cache do juiz é chaveado pelo ID, então todas as respostas são julgadas de novo e a concordância é medida de novo nos 40 itens. | ADR-006, `config/default.yaml` |
+| 73 | **Quarta troca do juiz** (dono, 2026-12-09): `gemini-3.6-flash` → `nvidia/nemotron-3-ultra-550b-a55b` (ID fixo), pelo endpoint OpenAI-compatível gratuito da NVIDIA (`JUDGE_BASE_URL` no `.env`; o código não muda). Uma chamada de teste devolveu JSON válido. O cache do juiz é chaveado pelo ID, então todas as respostas são julgadas de novo e a concordância é medida de novo nos 40 itens. | ADR-006, `config/default.yaml` |
 
 ---
 

@@ -120,7 +120,7 @@ chunking, reranker truncated at 512 tokens, 10 reranker candidates). The full gr
 the main config and reports abstention accuracy on unanswerable questions, the false abstention
 rate, and the share of valid, imprecise and invalid citations. Answers are cached per config hash
 and question, so an interrupted run resumes, and the runner waits for the GPU to cool between
-questions. RAGAS uses the pinned judge (`gemini-3.6-flash` since 2026-12-08, free tier, paced to its rate
+questions. RAGAS uses the pinned judge (`nvidia/nemotron-3-ultra-550b-a55b` on NVIDIA's endpoint since 2026-12-09, free tier, paced to its rate
 limit) with a file cache per judged answer. In [2026-12-02_d5cdf70_fd0488cff3b0.md](eval/reports/2026-12-02_d5cdf70_fd0488cff3b0.md), over the 73 answered
 questions, faithfulness is 0.903 and answer relevancy 0.796. Against 20 human labels
 (`eval/judge_calibration.jsonl`) the judge agrees on 80.0% with Cohen's kappa 0.231, so its

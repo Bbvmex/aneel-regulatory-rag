@@ -48,8 +48,8 @@ The full design is recorded in phase 5. Decisions taken before it (2026-11-05):
   as "TBD" until the judge can run. *Update 2026-12-01:* the judge is now `gemini-3.1-flash-lite`
   (ADR-006), and the first report with RAGAS is `eval/reports/2026-12-01_1f0797b_fd0488cff3b0.md`;
   the first with the judge-human agreement (20 labels: accuracy 80.0%, kappa 0.231) is
-  `eval/reports/2026-12-02_d5cdf70_fd0488cff3b0.md`. *Update 2026-12-08:* the judge is now
-  `gemini-3.6-flash` (ADR-006); the agreement is measured again on 40 labels. The judge errs systematically (atomic
+  `eval/reports/2026-12-02_d5cdf70_fd0488cff3b0.md`. *Update 2026-12-09:* the judge is now
+  `nvidia/nemotron-3-ultra-550b-a55b` on NVIDIA's endpoint (ADR-006); the agreement is measured again on 40 labels. The judge errs systematically (atomic
   statements lose their conditions; extrapolation that depends on the question passes), so its
   scores are indicative only and stay out of the gate (decision 64). Retrieval metrics (recall@k and MRR, all ablations) need no LLM, and
   citation and abstention rates need only the generator.

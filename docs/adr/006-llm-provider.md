@@ -34,8 +34,8 @@ judge for phase 5 must stay fixed while the generator changes, or the comparison
   that the API was down.
 - **Models.** The generator was `gemini-3.8-flash` (GA, fixed ID), also used by `grade_context`
   in the MVP; since phase 5 it is a local llama.cpp model (ADR-008). The judge was `gemini-3.1-pro-preview`, the only Pro
-  tier (no stable Pro existed); it was `gemini-3.1-flash-lite` (GA, fixed ID) from 2026-12-01, and since 2026-12-08 it is
-  `gemini-3.6-flash` (fixed ID), because the free tier gives the Pro preview a quota of 0 and
+  tier (no stable Pro existed); it was `gemini-3.1-flash-lite` (GA, fixed ID) from 2026-12-01, `gemini-3.6-flash` from
+  2026-12-08, and since 2026-12-09 it is `nvidia/nemotron-3-ultra-550b-a55b` on NVIDIA's OpenAI-compatible endpoint, because the free tier gives the Pro preview a quota of 0 and
   returns HTTP 503 on judge-sized prompts for some Flash models (see "Judge swap" below). Risk: a provider can
   change behavior or withdraw a model. Mitigations: the judge cache is keyed by `judge_model_id`, the judge is calibrated against human
   labels, the ID is written in every report, and `make smoke` fails when the endpoint no longer
@@ -71,6 +71,11 @@ judge for phase 5 must stay fixed while the generator changes, or the comparison
   chose `gemini-3.6-flash`: a Flash model rather than Flash-Lite, and not a preview. The judge
   cache is keyed by model ID, so every answer is judged again and the judge-human agreement is
   measured anew on the 40 labeled items.
+- **Fourth swap (2026-12-09): `nvidia/nemotron-3-ultra-550b-a55b`.** The user moved the judge to NVIDIA's free
+  OpenAI-compatible endpoint (`JUDGE_BASE_URL`; only `.env` changes, the code was already
+  provider-agnostic) and chose Nemotron 3 Ultra, the largest general model it lists. A test call
+  answered with valid JSON. The judge cache is keyed by model ID, so every answer is judged again
+  and the agreement is measured anew on the 40 labeled items.
 
 ## Alternatives considered
 - **Google's native SDK.** Better feature coverage for Gemini, but llama.cpp would need a second

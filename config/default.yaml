@@ -6,7 +6,7 @@ corpus:
 
 models:
   generator: qwen3.6-35b-a3b-ud-q4_k_m # llama-server alias of local_llm; also runs grade_context
-  judge: gemini-3.6-flash              # fixed ID; free tier served judge-sized prompts on 2026-12-08, ADR-006
+  judge: nvidia/nemotron-3-ultra-550b-a55b  # fixed ID on the NVIDIA endpoint (JUDGE_*), since 2026-12-09, ADR-006
   embedding: BAAI/bge-m3
   embedding_revision: 5617a9f61b028005a4858fdac845db406aefb181   # Hub commit; part of the index stamp
   reranker: BAAI/bge-reranker-v2-m3
