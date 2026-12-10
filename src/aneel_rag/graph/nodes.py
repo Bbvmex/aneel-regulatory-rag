@@ -38,6 +38,11 @@ def format_context(hits: list[Hit], units: Mapping[str, Unit]) -> str:
     return "\n\n".join(blocks)
 
 
+def context_section(hits: list[Hit], units: Mapping[str, Unit]) -> str:
+    """The excerpts as the generator sees them; the judge gets the same text (decision 66)."""
+    return f"## Trechos da REN 1.000/2021\n{format_context(hits, units)}"
+
+
 class Nodes:
     def __init__(
         self,
@@ -148,5 +153,5 @@ class Nodes:
         return "abstain"
 
     def _question_and_context(self, state: GraphState) -> str:
-        context = format_context(state["reranked"], self.units)
-        return f"## Pergunta\n{state['question']}\n\n## Trechos da REN 1.000/2021\n{context}"
+        context = context_section(state["reranked"], self.units)
+        return f"## Pergunta\n{state['question']}\n\n{context}"

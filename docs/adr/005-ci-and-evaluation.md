@@ -53,7 +53,12 @@ The full design is recorded in phase 5. Decisions taken before it (2026-11-05):
   65.0% and kappa 0.376 (95% bootstrap interval 0.191 to 0.614): it flags all 13 answers labelled
   not faithful and 14 of the 27 labelled faithful. The judge errs systematically (atomic
   statements lose their conditions; extrapolation that depends on the question passes), so its
-  scores are indicative only and stay out of the gate (decision 64). Retrieval metrics (recall@k and MRR, all ablations) need no LLM, and
+  scores are indicative only and stay out of the gate (decision 64). *Update 2026-12-10:* two
+  fixes target those errors. The judge now reads the same excerpt section the generator reads
+  (norm name, unit IDs and the revoked mark; decision 66), and faithfulness splits the answer
+  with `prompts/judge_statements.md`, which keeps each claim's conditions and the question's
+  context (decision 74, b). The judge cache key holds the model ID and that prompt's hash, so
+  every answer is judged again; the agreement is TBD until that report exists. Retrieval metrics (recall@k and MRR, all ablations) need no LLM, and
   citation and abstention rates need only the generator.
 - **Generator for the full pipeline: chosen at the start of phase 5.** The likely option is a
   local model served by llama.cpp through the existing `llm.provider: local` switch (ADR-006).

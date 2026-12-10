@@ -17,12 +17,13 @@ CACHE_DIR = PROJECT_ROOT / "data" / "cache" / "judge"
 
 class Judge(Protocol):
     model_id: str
+    cache_id: str  # model ID plus the prompts that change a verdict
 
     def score(self, question: str, answer: str, contexts: Sequence[str]) -> dict[str, float]: ...
 
 
 class JudgeCache:
-    """One JSON file per (question, answer, contexts, judge model): a rerun calls no judge."""
+    """One JSON file per (question, answer, contexts, judge setup): a rerun calls no judge."""
 
     def __init__(self, root: Path = CACHE_DIR):
         self.root = root
@@ -31,12 +32,12 @@ class JudgeCache:
         self.used: set[str] = set()
 
     @staticmethod
-    def key(question: str, answer: str, contexts: Sequence[str], judge_model_id: str) -> str:
-        raw = json.dumps([question, answer, list(contexts), judge_model_id], ensure_ascii=False)
+    def key(question: str, answer: str, contexts: Sequence[str], judge_cache_id: str) -> str:
+        raw = json.dumps([question, answer, list(contexts), judge_cache_id], ensure_ascii=False)
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     def judge(self, judge: Judge, question: str, answer: str, contexts: Sequence[str]) -> dict:
-        key = self.key(question, answer, contexts, judge.model_id)
+        key = self.key(question, answer, contexts, judge.cache_id)
         self.used.add(key)
         path = self.root / f"{key}.json"
         if path.exists():
@@ -44,7 +45,12 @@ class JudgeCache:
             return json.loads(path.read_text("utf-8"))["scores"]
         scores = judge.score(question, answer, contexts)
         self.misses += 1
-        entry = {"judge_model_id": judge.model_id, "question": question, "scores": scores}
+        entry = {
+            "judge_model_id": judge.model_id,
+            "judge_cache_id": judge.cache_id,
+            "question": question,
+            "scores": scores,
+        }
         path.write_text(json.dumps(entry, ensure_ascii=False) + "\n", "utf-8")
         return scores
 
@@ -74,6 +80,7 @@ class RagasJudge:
         from openai import AsyncOpenAI
         from ragas.llms import llm_factory
         from ragas.metrics.collections import AnswerRelevancy, Faithfulness
+        from ragas.metrics.collections.faithfulness.util import StatementGeneratorPrompt
 
         from aneel_rag.config.settings import get_secrets
         from aneel_rag.llm.factory import MissingEndpointError
@@ -92,6 +99,13 @@ class RagasJudge:
             self.model_id, provider="openai", client=client, max_tokens=settings.max_tokens
         )
         self.faithfulness = Faithfulness(llm=llm)
+        # Decision 74 (b): the default split drops conditions and the question's context.
+        instruction = (PROJECT_ROOT / settings.statement_prompt).read_text("utf-8").strip()
+        split = StatementGeneratorPrompt()
+        split.instruction, split.examples = instruction, []
+        self.faithfulness.statement_generator_prompt = split
+        prompt_hash = hashlib.sha256(instruction.encode("utf-8")).hexdigest()[:12]
+        self.cache_id = f"{self.model_id}|statements:{prompt_hash}"
         self.relevancy = AnswerRelevancy(
             llm=llm,
             embeddings=_bge_embeddings(embedder),

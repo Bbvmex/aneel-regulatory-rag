@@ -200,6 +200,7 @@ def test_pipeline_metrics_concept_slice():
 
 class FakeJudge:
     model_id = "fake-judge"
+    cache_id = "fake-judge|statements:x"
 
     def __init__(self):
         self.calls = 0
@@ -293,3 +294,58 @@ def test_transient_errors_are_recognised():
     assert _transient(RuntimeError("Error code: 429 - quota"))
     assert _transient(RuntimeError("Error code: 503 - 'status': 'UNAVAILABLE'"))
     assert not _transient(RuntimeError("Error code: 400 - invalid argument"))
+
+
+def _judge_context():
+    from eval.run_eval import JudgeContext
+
+    from aneel_rag.chunking import Chunk
+    from aneel_rag.ingest.models import Unit
+
+    def unit(uid, text, status="active"):
+        return Unit(
+            id=uid,
+            parent_id=None,
+            article_id=uid,
+            kind="caput",
+            label=uid,
+            hierarchy_path=["TÍTULO I"],
+            text=text,
+            source_anchor=uid,
+            doc_type="norm",
+            status=status,
+        )
+
+    units = {"art-1": unit("art-1", "Art. 1. Regra."), "art-2": unit("art-2", "Art. 2.", "revoked")}
+    chunks = [
+        Chunk(
+            chunk_id=f"c-{i}",
+            text=f"TÍTULO I\nArt. {i}. Texto do artigo {i} com redação longa o bastante.",
+            unit_ids=[f"art-{i}"],
+            context_unit_ids=[],
+            article_id=f"art-{i}",
+            article_ids=[f"art-{i}"],
+            doc_type="norm",
+            status="active",
+            strategy="structural",
+        )
+        for i in (1, 2)
+    ]
+    return JudgeContext(chunks, units), chunks
+
+
+def test_judge_context_matches_the_generator_section():
+    context, chunks = _judge_context()
+    (section,) = context.for_ids(["c-2", "c-1"])
+    assert section.startswith("## Trechos da REN 1.000/2021\n### Trecho 1: TÍTULO I")
+    assert "[art-2] (REVOGADO) Art. 2." in section
+    assert section.index("Trecho 2") > section.index("[art-2]")
+    assert context.for_texts([chunks[1].text, chunks[0].text]) == [section]
+
+
+def test_judge_context_tolerates_a_corpus_fix_but_not_a_different_chunk():
+    context, chunks = _judge_context()
+    near = chunks[0].text.replace("redação", "redaçao")
+    assert context.for_texts([near]) == context.for_ids(["c-1"])
+    with pytest.raises(ValueError):
+        context.for_texts(["TÍTULO I\nArt. 9. Outro texto qualquer."])

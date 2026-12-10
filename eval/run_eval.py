@@ -64,6 +64,7 @@ class PipelineSettings(_Strict):
 
 class JudgeSettings(_Strict):
     answer_relevancy_strictness: int
+    statement_prompt: Path
     max_tokens: int
     faithful_threshold: float
     pause_s: float
@@ -382,6 +383,54 @@ def chunk_texts(cfg: AppConfig) -> dict[str, str]:
         return {c["chunk_id"]: c["text"] for c in map(json.loads, fh)}
 
 
+class JudgeContext:
+    """Rebuilds the generator's excerpt section, so the judge reads what the generator read (66)."""
+
+    min_similarity = 0.95
+
+    def __init__(self, chunks: list[Chunk], units: dict):
+        self.by_id = {c.chunk_id: c for c in chunks}
+        self.by_text = {c.text: c for c in chunks}
+        self.units = units
+
+    @classmethod
+    def load(cls, cfg: AppConfig) -> "JudgeContext":
+        from aneel_rag.chunking import load_units
+
+        path = PROCESSED / f"chunks_{cfg.chunking.strategy}.jsonl"
+        with open(path, encoding="utf-8") as fh:
+            chunks = [Chunk.model_validate_json(line) for line in fh if line.strip()]
+        return cls(chunks, {u.id: u for u in load_units(PROCESSED / "units.jsonl")})
+
+    def for_ids(self, chunk_ids: list[str]) -> list[str]:
+        return self._section([self.by_id[c] for c in chunk_ids])
+
+    def for_texts(self, texts: list[str]) -> list[str]:
+        """Calibration items store raw chunk texts, not IDs."""
+        return self._section([self._match(t) for t in texts])
+
+    def _match(self, text: str) -> Chunk:
+        if text in self.by_text:
+            return self.by_text[text]
+        # An item from an older report may predate a corpus fix: take the near-identical chunk.
+        from difflib import SequenceMatcher
+
+        path = text.split("\n", 1)[0]
+        same_path = [c for c in self.by_id.values() if c.text.split("\n", 1)[0] == path]
+        scored = [(SequenceMatcher(None, text, c.text).ratio(), c) for c in same_path]
+        ratio, best = max(scored, key=lambda s: s[0], default=(0.0, None))
+        if best is None or ratio < self.min_similarity:
+            raise ValueError(f"no current chunk matches calibration context: {text[:80]!r}")
+        return best
+
+    def _section(self, chunks: list[Chunk]) -> list[str]:
+        from aneel_rag.graph.nodes import context_section
+        from aneel_rag.retrieval.retriever import Hit
+
+        hits = [Hit(rank=i + 1, score=0.0, chunk=c) for i, c in enumerate(chunks)]
+        return [context_section(hits, self.units)]
+
+
 def load_calibration(path: Path = CALIBRATION) -> list[dict]:
     if not path.exists():
         return []
@@ -390,7 +439,7 @@ def load_calibration(path: Path = CALIBRATION) -> list[dict]:
 
 
 def run_judge(
-    cfg: AppConfig, ecfg: EvalConfig, records: list[dict], judge=None, cache=None
+    cfg: AppConfig, ecfg: EvalConfig, records: list[dict], judge=None, cache=None, context=None
 ) -> dict:
     from eval.ragas_metrics import JudgeCache, RagasJudge
 
@@ -399,14 +448,15 @@ def run_judge(
 
         judge = RagasJudge(cfg, ecfg.judge, make_embedder(cfg))
     cache = cache or JudgeCache()
-    texts = chunk_texts(cfg)
+    context = context or JudgeContext.load(cfg)
     answered = [r for r in records if r["error"] is None and not r["abstained"]]
     scores = [
-        cache.judge(judge, r["question"], r["answer"], [texts[c] for c in r["chunk_ids"]])
+        cache.judge(judge, r["question"], r["answer"], context.for_ids(r["chunk_ids"]))
         for r in answered
     ]
     out = {
         "judge_model": judge.model_id,
+        "judge_cache_id": judge.cache_id,
         "n": len(scores),
         "faithfulness": mean(s["faithfulness"] for s in scores),
         "answer_relevancy": mean(s["answer_relevancy"] for s in scores),
@@ -415,7 +465,9 @@ def run_judge(
     if labelled:
         threshold = ecfg.judge.faithful_threshold
         judged = [
-            cache.judge(judge, c["question"], c["answer"], c["contexts"])["faithfulness"]
+            cache.judge(judge, c["question"], c["answer"], context.for_texts(c["contexts"]))[
+                "faithfulness"
+            ]
             >= threshold
             for c in labelled
         ]
@@ -571,7 +623,8 @@ def render(report: dict) -> str:
     if isinstance(judge, dict):
         c = judge["cache"]
         lines += [
-            f"- judge `{judge['judge_model']}`, {judge['n']} answered questions",
+            f"- judge `{judge['judge_model']}`, {judge['n']} answered questions; "
+            f"judge setup `{judge.get('judge_cache_id', judge['judge_model'])}`",
             f"- faithfulness {num(judge['faithfulness'])}, "
             f"answer relevancy {num(judge['answer_relevancy'])}",
             f"- judge cache `{c['dir']}`: {c['hits']} hits, {c['new_calls']} new calls, "

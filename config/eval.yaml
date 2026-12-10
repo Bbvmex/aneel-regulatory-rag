@@ -17,6 +17,8 @@ pipeline:                              # full graph, main config only
 
 judge:                                 # RAGAS, main config only; TBD without quota (ADR-005)
   answer_relevancy_strictness: 3       # questions generated per answer (RAGAS default)
+  statement_prompt: prompts/judge_statements.md  # faithfulness claim split that keeps the
+                                       # conditions and the question's context (decision 74, b)
   max_tokens: 32768                    # per judge call; thinking models spend part of it before
                                        # the JSON (1024 truncated gemini-3.6-flash, 8192 nemotron-3-ultra)
   faithful_threshold: 1.0              # judge says "faithful" only if every claim is supported,
