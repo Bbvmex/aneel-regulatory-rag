@@ -29,7 +29,7 @@ Lista fixa: atualizada a cada mudança. Os itens abertos abaixo bloqueiam o fech
 - [ ] **Dono:** decidir o que fazer com o juiz, dada a concordância medida (2026-12-02, juiz Gemini, 20 rótulos: acurácia 80,0%, kappa 0,231; 2026-12-09, `nvidia/nemotron-3-ultra-550b-a55b`, 40 rótulos: acurácia 65,0%, kappa 0,376, IC 95% 0,191 a 0,614, `eval/reports/2026-12-09_be54000_1797da173f2e.md`; 2026-12-10, mesmo juiz com as correções da decisão 75, 40 rótulos: acurácia 92,5%, kappa 0,839, IC 95% 0,635 a 1,000, `eval/reports/2026-12-10_6d4d6ce_1797da173f2e.md`). Decisão 64 em reavaliação: ver decisões 65 a 69 e 75. Falta decidir se o faithfulness entra no gate.
 - [x] **Claude:** reclassificar c-011 (fiel) e c-015 (não fiel) pela definição da decisão 65. Feito em 2026-12-02, a pedido do dono.
 - [x] **Claude:** lote 5 do dataset, com 10 definições do Art. 2 e 4 conceitos ausentes da norma (decisão 68): `q-097` a `q-110`.
-- [ ] **Dono:** revisar o lote 5, que entrou com `validated`/`bbvmex` pré-preenchidos (decisão 68).
+- [x] **Dono:** revisar o lote 5, que entrou com `validated`/`bbvmex` pré-preenchidos (decisão 68). Confirmado em 2026-12-10: os 14 itens ficam `validated`; `make validate-dataset` (110 de 110 validados) e `make test` passam.
 - [x] **Claude:** ampliar a calibração com 20 itens em draft (`c-021` a `c-040`) e pôr o intervalo do kappa no relatório (decisão 67).
 - [x] **Dono:** rotular os itens novos da calibração (decisão 67). Feito em 2026-12-07, com `c-010` mudado para fiel (decisão 71).
 - [x] **Claude:** teste do idioma do juiz (decisão 69, B). A instrução em PT-BR não melhorou a concordância; os prompts padrão ficam. Detalhes no PR #12.
