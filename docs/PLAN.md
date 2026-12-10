@@ -6,7 +6,7 @@
 
 ## Status
 
-_Atualizado em 2026-12-07._
+_Atualizado em 2026-12-10._
 
 | Fase | Estado | Referência |
 |---|---|---|
@@ -26,7 +26,7 @@ Lista fixa: atualizada a cada mudança. Os itens abertos abaixo bloqueiam o fech
 - [x] **Dono:** rotular `eval/judge_calibration.jsonl` (18 fiéis, 2 não fiéis). Feito em 2026-12-02.
 - [x] **Claude:** rodar `make eval ARGS="--judge"` e commitar o relatório: `eval/reports/2026-12-02_d5cdf70_fd0488cff3b0.md`.
 - [x] **Dono:** encerrar ou levar adiante as decisões 27 e 30 (decisão 63). Levadas adiante: um chunk por inciso (decisão 70).
-- [ ] **Dono:** decidir o que fazer com o juiz, dada a concordância medida nesse relatório (acurácia 80,0%, kappa 0,231). Decisão 64 em reavaliação: ver decisões 65 a 69.
+- [ ] **Dono:** decidir o que fazer com o juiz, dada a concordância medida (2026-12-02, juiz Gemini, 20 rótulos: acurácia 80,0%, kappa 0,231; 2026-12-09, `nvidia/nemotron-3-ultra-550b-a55b`, 40 rótulos: acurácia 65,0%, kappa 0,376, IC 95% 0,191 a 0,614, `eval/reports/2026-12-09_be54000_1797da173f2e.md`). Decisão 64 em reavaliação: ver decisões 65 a 69.
 - [x] **Claude:** reclassificar c-011 (fiel) e c-015 (não fiel) pela definição da decisão 65. Feito em 2026-12-02, a pedido do dono.
 - [x] **Claude:** lote 5 do dataset, com 10 definições do Art. 2 e 4 conceitos ausentes da norma (decisão 68): `q-097` a `q-110`.
 - [ ] **Dono:** revisar o lote 5, que entrou com `validated`/`bbvmex` pré-preenchidos (decisão 68).
@@ -36,11 +36,14 @@ Lista fixa: atualizada a cada mudança. Os itens abertos abaixo bloqueiam o fech
 - [x] **Claude:** medição do pool das definições e simulação de um chunk por inciso, só CPU (decisão 69, C). A simulação pôs no pool definições que o índice atual não alcança e não mudou o recall das perguntas fora do Art. 2. Detalhes no PR #12; números só entram em docs depois de um relatório.
 - [x] **Dono:** decidir se implementa um chunk por inciso no Art. 2 (decisões 27 e 30). Aprovado em 2026-12-03; implementado e medido na `feat/art2-per-inciso` (decisão 70).
 - [x] **Claude:** gerar as respostas do lote 5 (`q-097` a `q-110`): `eval/reports/2026-12-03_4e296f2_1797da173f2e.md`.
-- [ ] **Claude:** rodar o juiz sobre esse relatório quando o `gemini-3.1-flash-lite` sair do 503 (`make eval ARGS="--judge"`; respostas em cache).
+- [x] **Claude:** rodar o juiz sobre esse relatório (`make eval ARGS="--judge"`; respostas em cache). Feito em 2026-12-09: `eval/reports/2026-12-09_be54000_1797da173f2e.md`. O `gemini-3.1-flash-lite` ficou em 503 de 03/12 a 08/12; depois o juiz foi o `gemini-3.6-flash` (decisão 72) e agora é o `nvidia/nemotron-3-ultra-550b-a55b` (decisão 73).
 - [x] **Claude:** repetir as ablações de retrieval na `fix/hybrid-tiebreak` (decisão 69, D): `eval/reports/2026-12-02_af1304b_fd0488cff3b0_partial.md`. O top 5 da configuração principal não mudou nas 76 perguntas antigas.
-- [ ] **Claude:** correção do contexto do juiz, que exige reavaliar todas as respostas (decisão 66). Planejada, ainda não autorizada.
+- [ ] **Claude:** correção do contexto do juiz (decisão 66) e prompt de divisão em afirmações que mantém a condição e o contexto da pergunta (decisão 74, opção b), numa só reavaliação de todas as respostas (cerca de 3 h no endpoint da NVIDIA, sem GPU local). Planejadas, ainda não autorizadas.
+- [ ] **Claude:** depois dessa reavaliação, repetir a medição da concordância para medir a variação do juiz (3 dos 14 alarmes falsos mudaram de veredito numa segunda chamada; decisão 74).
 - [ ] **Dono:** definir `eval/thresholds.yaml` a partir desse relatório; aí `make eval-gate` passa a valer.
 - [x] **Dono:** revisar e fazer o merge dos PRs #11 a #14. Feito em 2026-12-04 (squash).
+- [x] **Dono:** merge do PR #15 (status do PLAN e rótulos `c-021` a `c-040`). Feito em 2026-12-10.
+- [ ] **Dono:** revisar e fazer o merge do PR #16 (juiz `nvidia/nemotron-3-ultra-550b-a55b`, relatório de 2026-12-09, decisões 73 e 74).
 - [ ] **Claude:** marcar a Fase 5 como concluída nesta seção quando os itens acima fecharem e o dono confirmar.
 - A Fase 6 só começa com autorização do dono.
 
@@ -119,6 +122,9 @@ Lista fixa: atualizada a cada mudança. Os itens abertos abaixo bloqueiam o fech
 | 69 | **Testes planejados** (dono, 2026-12-02): (B) idioma do juiz, prompts padrão do RAGAS contra prompts com instrução em PT-BR, nos itens de calibração e com cache separado; (C) posição da definição certa no pool de 20 candidatos por modo e simulação de um chunk por inciso do Art. 2 em coleção temporária do Qdrant, só CPU; (D) ablações de retrieval repetidas na `fix/hybrid-tiebreak` (hybrid determinístico). | PR #12, PR #13 |
 | 70 | **Um chunk por inciso no Art. 2** (dono, 2026-12-03; fecha as decisões 27 e 30): no chunking estrutural, os artigos listados em `chunking.per_inciso_articles` (só `art-2`) viram um chunk por inciso do caput, com suas alíneas e o caput como contexto, sem o limite de `max_chars`. Relatório `eval/reports/2026-12-03_4e296f2_1797da173f2e.md` (110 itens, sem juiz) contra `2026-12-02_af1304b_fd0488cff3b0_partial.md` (mesmos 86 itens respondíveis, chunks antigos): recall@5 de artigo da configuração principal de 90,9% para 94,4%; recorte `definitions_art2` de 75,0% para 93,8% (n=16); pool de artigo de 93,0% para 96,5%. No pipeline, das 16 definições só q-105 (fora do top 5) e q-099 (trecho certo recuperado, citação inválida duas vezes) se abstiveram; os 4 conceitos ausentes da norma foram recusados. O juiz não rodou: o `gemini-3.1-flash-lite` respondeu 503 (alta demanda) em duas tentativas. | `config/default.yaml`, `src/aneel_rag/chunking/structural.py`, PR #14 |
 | 71 | **Rótulos da calibração ampliada** (dono, 2026-12-07): `c-021` a `c-040` rotulados e `validated`, com 40 itens validados no total. O dono também mudou o rótulo de `c-010` (`q-040`) de não fiel para fiel. A concordância do relatório de 2026-12-02 usou o rótulo antigo e não é comparável à próxima medição. |
+| 72 | **Terceira troca do juiz** (dono, 2026-12-08): `gemini-3.1-flash-lite` → `gemini-3.6-flash` (ID fixo). O Flash-Lite deu HTTP 503 em todas as chamadas de 03/12 a 08/12. Numa sondagem com um prompt do tamanho do juiz, responderam `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite` e `gemini-3-flash-preview`; os demais deram 503 ou 404. O cache do juiz é chaveado pelo ID, então todas as respostas são julgadas de novo e a concordância é medida de novo nos 40 itens. | ADR-006, `config/default.yaml` |
+| 73 | **Quarta troca do juiz** (dono, 2026-12-09): `gemini-3.6-flash` → `nvidia/nemotron-3-ultra-550b-a55b` (ID fixo), pelo endpoint OpenAI-compatível gratuito da NVIDIA (`JUDGE_BASE_URL` no `.env`; o código não muda). Uma chamada de teste devolveu JSON válido. O cache do juiz é chaveado pelo ID, então todas as respostas são julgadas de novo e a concordância é medida de novo nos 40 itens. | ADR-006, `config/default.yaml` |
+| 74 | **Revisão dos alarmes falsos do juiz** (dono, 2026-12-10): dos 14 itens rotulados fiéis e julgados não fiéis pelo `nvidia/nemotron-3-ultra-550b-a55b`, 3 (c-003, c-007, c-030) passam a 1,0 numa segunda chamada; 10 vêm da divisão em afirmações, que perde a condição ou o contexto da pergunta (c-006, c-012, c-018, c-020 a c-024, c-026, c-029); 1 exige o nome da norma (c-004, decisão 66). Os rótulos de c-004 e c-026 foram revistos e **mantidos** como fiéis. Análise exploratória no PR #16, sem relatório. | `eval/judge_calibration.jsonl` |
 
 ---
 

@@ -88,7 +88,9 @@ class RagasJudge:
             max_retries=cfg.llm.max_retries,
         )
         self.model_id = cfg.models.judge
-        llm = llm_factory(self.model_id, provider="openai", client=client)
+        llm = llm_factory(
+            self.model_id, provider="openai", client=client, max_tokens=settings.max_tokens
+        )
         self.faithfulness = Faithfulness(llm=llm)
         self.relevancy = AnswerRelevancy(
             llm=llm,

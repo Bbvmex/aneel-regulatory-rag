@@ -17,6 +17,8 @@ pipeline:                              # full graph, main config only
 
 judge:                                 # RAGAS, main config only; TBD without quota (ADR-005)
   answer_relevancy_strictness: 3       # questions generated per answer (RAGAS default)
+  max_tokens: 32768                    # per judge call; thinking models spend part of it before
+                                       # the JSON (1024 truncated gemini-3.6-flash, 8192 nemotron-3-ultra)
   faithful_threshold: 1.0              # judge says "faithful" only if every claim is supported,
                                        # the same definition the human label uses
   pause_s: 25                          # after each new judgement: ~5 requests each, free tier 15/min

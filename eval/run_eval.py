@@ -64,6 +64,7 @@ class PipelineSettings(_Strict):
 
 class JudgeSettings(_Strict):
     answer_relevancy_strictness: int
+    max_tokens: int
     faithful_threshold: float
     pause_s: float
     rate_limit_wait_s: float
