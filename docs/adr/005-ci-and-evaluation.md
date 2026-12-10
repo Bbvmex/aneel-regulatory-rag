@@ -49,7 +49,9 @@ The full design is recorded in phase 5. Decisions taken before it (2026-11-05):
   (ADR-006), and the first report with RAGAS is `eval/reports/2026-12-01_1f0797b_fd0488cff3b0.md`;
   the first with the judge-human agreement (20 labels: accuracy 80.0%, kappa 0.231) is
   `eval/reports/2026-12-02_d5cdf70_fd0488cff3b0.md`. *Update 2026-12-09:* the judge is now
-  `nvidia/nemotron-3-ultra-550b-a55b` on NVIDIA's endpoint (ADR-006); the agreement is measured again on 40 labels. The judge errs systematically (atomic
+  `nvidia/nemotron-3-ultra-550b-a55b` on NVIDIA's endpoint (ADR-006). In `eval/reports/2026-12-09_be54000_1797da173f2e.md`, on 40 labels, accuracy is
+  65.0% and kappa 0.376 (95% bootstrap interval 0.191 to 0.614): it flags all 13 answers labelled
+  not faithful and 14 of the 27 labelled faithful. The judge errs systematically (atomic
   statements lose their conditions; extrapolation that depends on the question passes), so its
   scores are indicative only and stay out of the gate (decision 64). Retrieval metrics (recall@k and MRR, all ablations) need no LLM, and
   citation and abstention rates need only the generator.

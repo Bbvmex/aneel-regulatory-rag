@@ -26,7 +26,7 @@ Lista fixa: atualizada a cada mudança. Os itens abertos abaixo bloqueiam o fech
 - [x] **Dono:** rotular `eval/judge_calibration.jsonl` (18 fiéis, 2 não fiéis). Feito em 2026-12-02.
 - [x] **Claude:** rodar `make eval ARGS="--judge"` e commitar o relatório: `eval/reports/2026-12-02_d5cdf70_fd0488cff3b0.md`.
 - [x] **Dono:** encerrar ou levar adiante as decisões 27 e 30 (decisão 63). Levadas adiante: um chunk por inciso (decisão 70).
-- [ ] **Dono:** decidir o que fazer com o juiz, dada a concordância medida nesse relatório (acurácia 80,0%, kappa 0,231). Decisão 64 em reavaliação: ver decisões 65 a 69.
+- [ ] **Dono:** decidir o que fazer com o juiz, dada a concordância medida (2026-12-02, juiz Gemini, 20 rótulos: acurácia 80,0%, kappa 0,231; 2026-12-09, `nvidia/nemotron-3-ultra-550b-a55b`, 40 rótulos: acurácia 65,0%, kappa 0,376, IC 95% 0,191 a 0,614, `eval/reports/2026-12-09_be54000_1797da173f2e.md`). Decisão 64 em reavaliação: ver decisões 65 a 69.
 - [x] **Claude:** reclassificar c-011 (fiel) e c-015 (não fiel) pela definição da decisão 65. Feito em 2026-12-02, a pedido do dono.
 - [x] **Claude:** lote 5 do dataset, com 10 definições do Art. 2 e 4 conceitos ausentes da norma (decisão 68): `q-097` a `q-110`.
 - [ ] **Dono:** revisar o lote 5, que entrou com `validated`/`bbvmex` pré-preenchidos (decisão 68).
