@@ -36,7 +36,7 @@ Lista fixa: atualizada a cada mudança. Os itens abertos abaixo bloqueiam o fech
 - [x] **Claude:** medição do pool das definições e simulação de um chunk por inciso, só CPU (decisão 69, C). A simulação pôs no pool definições que o índice atual não alcança e não mudou o recall das perguntas fora do Art. 2. Detalhes no PR #12; números só entram em docs depois de um relatório.
 - [x] **Dono:** decidir se implementa um chunk por inciso no Art. 2 (decisões 27 e 30). Aprovado em 2026-12-03; implementado e medido na `feat/art2-per-inciso` (decisão 70).
 - [x] **Claude:** gerar as respostas do lote 5 (`q-097` a `q-110`): `eval/reports/2026-12-03_4e296f2_1797da173f2e.md`.
-- [ ] **Claude:** rodar o juiz sobre esse relatório (`make eval ARGS="--judge"`; respostas em cache). O `gemini-3.1-flash-lite` ficou em 503 de 03/12 a 08/12; depois o juiz foi o `gemini-3.6-flash` (decisão 72) e agora é o `nvidia/nemotron-3-ultra-550b-a55b` (decisão 73).
+- [x] **Claude:** rodar o juiz sobre esse relatório (`make eval ARGS="--judge"`; respostas em cache). Feito em 2026-12-09: `eval/reports/2026-12-09_be54000_1797da173f2e.md`. O `gemini-3.1-flash-lite` ficou em 503 de 03/12 a 08/12; depois o juiz foi o `gemini-3.6-flash` (decisão 72) e agora é o `nvidia/nemotron-3-ultra-550b-a55b` (decisão 73).
 - [x] **Claude:** repetir as ablações de retrieval na `fix/hybrid-tiebreak` (decisão 69, D): `eval/reports/2026-12-02_af1304b_fd0488cff3b0_partial.md`. O top 5 da configuração principal não mudou nas 76 perguntas antigas.
 - [ ] **Claude:** correção do contexto do juiz, que exige reavaliar todas as respostas (decisão 66). Planejada, ainda não autorizada.
 - [ ] **Dono:** definir `eval/thresholds.yaml` a partir desse relatório; aí `make eval-gate` passa a valer.
