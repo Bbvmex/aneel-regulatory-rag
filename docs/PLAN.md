@@ -6,7 +6,7 @@
 
 ## Status
 
-_Atualizado em 2026-12-09._
+_Atualizado em 2026-12-10._
 
 | Fase | Estado | Referência |
 |---|---|---|
@@ -38,9 +38,12 @@ Lista fixa: atualizada a cada mudança. Os itens abertos abaixo bloqueiam o fech
 - [x] **Claude:** gerar as respostas do lote 5 (`q-097` a `q-110`): `eval/reports/2026-12-03_4e296f2_1797da173f2e.md`.
 - [x] **Claude:** rodar o juiz sobre esse relatório (`make eval ARGS="--judge"`; respostas em cache). Feito em 2026-12-09: `eval/reports/2026-12-09_be54000_1797da173f2e.md`. O `gemini-3.1-flash-lite` ficou em 503 de 03/12 a 08/12; depois o juiz foi o `gemini-3.6-flash` (decisão 72) e agora é o `nvidia/nemotron-3-ultra-550b-a55b` (decisão 73).
 - [x] **Claude:** repetir as ablações de retrieval na `fix/hybrid-tiebreak` (decisão 69, D): `eval/reports/2026-12-02_af1304b_fd0488cff3b0_partial.md`. O top 5 da configuração principal não mudou nas 76 perguntas antigas.
-- [ ] **Claude:** correção do contexto do juiz, que exige reavaliar todas as respostas (decisão 66). Planejada, ainda não autorizada.
+- [ ] **Claude:** correção do contexto do juiz (decisão 66) e prompt de divisão em afirmações que mantém a condição e o contexto da pergunta (decisão 74, opção b), numa só reavaliação de todas as respostas (cerca de 3 h no endpoint da NVIDIA, sem GPU local). Planejadas, ainda não autorizadas.
+- [ ] **Claude:** depois dessa reavaliação, repetir a medição da concordância para medir a variação do juiz (3 dos 14 alarmes falsos mudaram de veredito numa segunda chamada; decisão 74).
 - [ ] **Dono:** definir `eval/thresholds.yaml` a partir desse relatório; aí `make eval-gate` passa a valer.
 - [x] **Dono:** revisar e fazer o merge dos PRs #11 a #14. Feito em 2026-12-04 (squash).
+- [x] **Dono:** merge do PR #15 (status do PLAN e rótulos `c-021` a `c-040`). Feito em 2026-12-10.
+- [ ] **Dono:** revisar e fazer o merge do PR #16 (juiz `nvidia/nemotron-3-ultra-550b-a55b`, relatório de 2026-12-09, decisões 73 e 74).
 - [ ] **Claude:** marcar a Fase 5 como concluída nesta seção quando os itens acima fecharem e o dono confirmar.
 - A Fase 6 só começa com autorização do dono.
 
