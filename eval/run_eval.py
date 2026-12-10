@@ -77,6 +77,7 @@ class CalibrationSettings(_Strict):
     seed: int
     bootstrap_resamples: int
     bootstrap_seed: int
+    variance_repeats: int
 
 
 class EvalConfig(_Strict):

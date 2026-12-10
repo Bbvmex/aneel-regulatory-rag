@@ -32,3 +32,5 @@ calibration:
   seed: 20261112
   bootstrap_resamples: 2000            # percentile bootstrap of the judge-human kappa (decision 67)
   bootstrap_seed: 20261202
+  variance_repeats: 4                  # fresh faithfulness calls per item on top of the cached
+                                       # one: 5 verdicts, an odd count for the majority vote

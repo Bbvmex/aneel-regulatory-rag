@@ -114,8 +114,6 @@ class RagasJudge:
         self.settings = settings
 
     def score(self, question: str, answer: str, contexts: Sequence[str]) -> dict[str, float]:
-        import asyncio
-
         async def both():
             faith = await self.faithfulness.ascore(
                 user_input=question, response=answer, retrieved_contexts=list(contexts)
@@ -123,18 +121,32 @@ class RagasJudge:
             rel = await self.relevancy.ascore(user_input=question, response=answer)
             return {"faithfulness": faith.value, "answer_relevancy": rel.value}
 
-        # Free-tier pacing: the cache calls this only for new judgements.
+        return self._paced(both)
+
+    def score_faithfulness(self, question: str, answer: str, contexts: Sequence[str]) -> float:
+        async def faith():
+            result = await self.faithfulness.ascore(
+                user_input=question, response=answer, retrieved_contexts=list(contexts)
+            )
+            return result.value
+
+        return self._paced(faith)
+
+    def _paced(self, call):
+        import asyncio
+
+        # Free-tier pacing: callers reach this only for judgements not cached yet.
         s = self.settings
         for attempt in range(s.rate_limit_retries + 1):
             try:
-                scores = asyncio.run(both())
+                result = asyncio.run(call())
                 break
             except Exception as exc:
                 if not _transient(exc) or attempt == s.rate_limit_retries:
                     raise
                 time.sleep(s.rate_limit_wait_s)
         time.sleep(s.pause_s)
-        return scores
+        return result
 
 
 def _bge_embeddings(embedder):

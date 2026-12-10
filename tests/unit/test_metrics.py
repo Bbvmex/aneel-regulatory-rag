@@ -349,3 +349,33 @@ def test_judge_context_tolerates_a_corpus_fix_but_not_a_different_chunk():
     assert context.for_texts([near]) == context.for_ids(["c-1"])
     with pytest.raises(ValueError):
         context.for_texts(["TÍTULO I\nArt. 9. Outro texto qualquer."])
+
+
+def test_judge_variance_summary_counts_flips_and_majority():
+    from eval.judge_variance import render, summarize
+
+    items = [{"id": "c-1", "faithful": True}, {"id": "c-2", "faithful": False}]
+    items += [{"id": f"c-{i}", "faithful": True} for i in (3, 4)]
+    scores = {
+        "c-1": [1.0, 0.5, 1.0],
+        "c-2": [0.5, 0.5, 0.0],
+        "c-3": [1.0, 1.0, 1.0],
+        "c-4": [0.5, 0.5, 1.0],
+    }
+    s = summarize(items, scores, 1.0, load_eval_config())
+    assert s["runs"] == 3
+    assert s["unstable_items"] == 2
+    assert [a["accuracy"] for a in s["per_run"]] == [0.75, 0.5, 1.0]
+    assert s["majority"]["accuracy"] == 0.75
+    report = {
+        "date": "2026-12-10",
+        "git_sha": "abc1234",
+        "config_hash": "h",
+        "judge_cache_id": "m|statements:x",
+        "threshold": 1.0,
+        "new_calls": 8,
+        "summary": s,
+    }
+    text = render(report)
+    assert "| c-4 | faithful | 0.500, 0.500, 1.000 | 1/3 |" in text
+    assert "| c-3 |" not in text
