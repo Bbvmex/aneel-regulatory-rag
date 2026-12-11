@@ -1,6 +1,13 @@
-# Eval gate thresholds (phase 5). `make eval-gate` fails while this mapping is empty.
-# TODO(owner): set the thresholds after reviewing the first evaluation report. Names are the
-# keys of `gate_metrics` in the report JSON; each takes `min` and/or `max`, for example:
-#   retrieval.article_recall@5: {min: 0.0}
-#   pipeline.false_abstention_rate: {max: 1.0}
-thresholds: {}
+# Eval gate thresholds (phase 5), approved by the owner on 2026-12-11 (decision 78).
+# Regression gate: each limit sits a little below eval/reports/2026-12-10_6d4d6ce_1797da173f2e.md,
+# with the slack counted in questions. Names are the keys of `gate_metrics` in the report JSON.
+thresholds:
+  retrieval.article_recall@5: {min: 0.92}         # 0.944, n=86: about 2 questions of slack
+  retrieval.unit_recall@5: {min: 0.92}            # 0.945, n=86: about 2 questions
+  retrieval.article_mrr: {min: 0.87}              # 0.891
+  pipeline.abstention_accuracy: {min: 0.95}       # 1.000, n=24: 1 wrong abstention allowed
+  pipeline.false_abstention_rate: {max: 0.07}     # 0.047, n=86 (4 questions): up to 6
+  pipeline.answered_citing_expected: {min: 0.89}  # 0.919, n=82 answered: about 2 questions
+  pipeline.citations_valid: {min: 0.97}           # 0.991, 111 citations: up to 3 not valid
+  pipeline.citations_invalid: {max: 0.02}         # 0.009: up to 2 invalid
+  judge.faithfulness: {min: 0.88}                 # 0.929; wide slack for judge variance (76, 77)

@@ -129,8 +129,10 @@ keeps each claim's conditions. In
 (`eval/judge_calibration.jsonl`) the judge agrees on 92.5% with Cohen's kappa 0.839 (95% bootstrap
 interval 0.635 to 1.000); it flags all 13 answers labelled not faithful and 3 of the 27 labelled
 faithful ([ADR-005](docs/adr/005-ci-and-evaluation.md)). Reports are written to
-`eval/reports/<date>_<git sha>_<config hash>.{md,json}`. The gate fails while
-`eval/thresholds.yaml` is empty.
+`eval/reports/<date>_<git sha>_<config hash>.{md,json}`. The gate reads the newest
+full report of the current config hash and checks it against `eval/thresholds.yaml`: regression
+limits set a little below the 2026-12-10 report, with faithfulness included, so it passes only on
+a report run with `--judge`.
 
 ## Layout
 
