@@ -53,7 +53,20 @@ The full design is recorded in phase 5. Decisions taken before it (2026-11-05):
   65.0% and kappa 0.376 (95% bootstrap interval 0.191 to 0.614): it flags all 13 answers labelled
   not faithful and 14 of the 27 labelled faithful. The judge errs systematically (atomic
   statements lose their conditions; extrapolation that depends on the question passes), so its
-  scores are indicative only and stay out of the gate (decision 64). Retrieval metrics (recall@k and MRR, all ablations) need no LLM, and
+  scores are indicative only and stay out of the gate (decision 64). *Update 2026-12-10:* two
+  fixes target those errors. The judge now reads the same excerpt section the generator reads
+  (norm name, unit IDs and the revoked mark; decision 66), and faithfulness splits the answer
+  with `prompts/judge_statements.md`, which keeps each claim's conditions and the question's
+  context (decision 74, b). The judge cache key holds the model ID and that prompt's hash, so
+  every answer is judged again. In `eval/reports/2026-12-10_6d4d6ce_1797da173f2e.md`, on the same
+  40 labels, accuracy is 92.5% and kappa 0.839 (95% bootstrap interval 0.635 to 1.000): the judge
+  still flags all 13 answers labelled not faithful, and 3 of the 27 labelled faithful. Five
+  verdicts per item (`make judge-variance`,
+  `eval/reports/2026-12-10_9b94254_1797da173f2e_judge-variance.md`) give a kappa from 0.789 to
+  0.890 across runs; 4 of 40 items change verdict, and every run flags all 13. *Update 2026-12-11:* faithfulness enters
+  the gate with a `min` that leaves room for that variance (decision 77, replacing decision 64),
+  so the gate passes only on a report run with `--judge`; answer relevancy has no human
+  calibration and stays indicative. Retrieval metrics (recall@k and MRR, all ablations) need no LLM, and
   citation and abstention rates need only the generator.
 - **Generator for the full pipeline: chosen at the start of phase 5.** The likely option is a
   local model served by llama.cpp through the existing `llm.provider: local` switch (ADR-006).

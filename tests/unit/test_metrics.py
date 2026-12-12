@@ -200,6 +200,7 @@ def test_pipeline_metrics_concept_slice():
 
 class FakeJudge:
     model_id = "fake-judge"
+    cache_id = "fake-judge|statements:x"
 
     def __init__(self):
         self.calls = 0
@@ -293,3 +294,88 @@ def test_transient_errors_are_recognised():
     assert _transient(RuntimeError("Error code: 429 - quota"))
     assert _transient(RuntimeError("Error code: 503 - 'status': 'UNAVAILABLE'"))
     assert not _transient(RuntimeError("Error code: 400 - invalid argument"))
+
+
+def _judge_context():
+    from eval.run_eval import JudgeContext
+
+    from aneel_rag.chunking import Chunk
+    from aneel_rag.ingest.models import Unit
+
+    def unit(uid, text, status="active"):
+        return Unit(
+            id=uid,
+            parent_id=None,
+            article_id=uid,
+            kind="caput",
+            label=uid,
+            hierarchy_path=["TÍTULO I"],
+            text=text,
+            source_anchor=uid,
+            doc_type="norm",
+            status=status,
+        )
+
+    units = {"art-1": unit("art-1", "Art. 1. Regra."), "art-2": unit("art-2", "Art. 2.", "revoked")}
+    chunks = [
+        Chunk(
+            chunk_id=f"c-{i}",
+            text=f"TÍTULO I\nArt. {i}. Texto do artigo {i} com redação longa o bastante.",
+            unit_ids=[f"art-{i}"],
+            context_unit_ids=[],
+            article_id=f"art-{i}",
+            article_ids=[f"art-{i}"],
+            doc_type="norm",
+            status="active",
+            strategy="structural",
+        )
+        for i in (1, 2)
+    ]
+    return JudgeContext(chunks, units), chunks
+
+
+def test_judge_context_matches_the_generator_section():
+    context, chunks = _judge_context()
+    (section,) = context.for_ids(["c-2", "c-1"])
+    assert section.startswith("## Trechos da REN 1.000/2021\n### Trecho 1: TÍTULO I")
+    assert "[art-2] (REVOGADO) Art. 2." in section
+    assert section.index("Trecho 2") > section.index("[art-2]")
+    assert context.for_texts([chunks[1].text, chunks[0].text]) == [section]
+
+
+def test_judge_context_tolerates_a_corpus_fix_but_not_a_different_chunk():
+    context, chunks = _judge_context()
+    near = chunks[0].text.replace("redação", "redaçao")
+    assert context.for_texts([near]) == context.for_ids(["c-1"])
+    with pytest.raises(ValueError):
+        context.for_texts(["TÍTULO I\nArt. 9. Outro texto qualquer."])
+
+
+def test_judge_variance_summary_counts_flips_and_majority():
+    from eval.judge_variance import render, summarize
+
+    items = [{"id": "c-1", "faithful": True}, {"id": "c-2", "faithful": False}]
+    items += [{"id": f"c-{i}", "faithful": True} for i in (3, 4)]
+    scores = {
+        "c-1": [1.0, 0.5, 1.0],
+        "c-2": [0.5, 0.5, 0.0],
+        "c-3": [1.0, 1.0, 1.0],
+        "c-4": [0.5, 0.5, 1.0],
+    }
+    s = summarize(items, scores, 1.0, load_eval_config())
+    assert s["runs"] == 3
+    assert s["unstable_items"] == 2
+    assert [a["accuracy"] for a in s["per_run"]] == [0.75, 0.5, 1.0]
+    assert s["majority"]["accuracy"] == 0.75
+    report = {
+        "date": "2026-12-10",
+        "git_sha": "abc1234",
+        "config_hash": "h",
+        "judge_cache_id": "m|statements:x",
+        "threshold": 1.0,
+        "new_calls": 8,
+        "summary": s,
+    }
+    text = render(report)
+    assert "| c-4 | faithful | 0.500, 0.500, 1.000 | 1/3 |" in text
+    assert "| c-3 |" not in text

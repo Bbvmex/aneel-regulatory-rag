@@ -121,13 +121,18 @@ the main config and reports abstention accuracy on unanswerable questions, the f
 rate, and the share of valid, imprecise and invalid citations. Answers are cached per config hash
 and question, so an interrupted run resumes, and the runner waits for the GPU to cool between
 questions. RAGAS uses the pinned judge (`nvidia/nemotron-3-ultra-550b-a55b` on NVIDIA's endpoint since 2026-12-09, free tier, paced to its rate
-limit) with a file cache per judged answer. In [2026-12-09_be54000_1797da173f2e.md](eval/reports/2026-12-09_be54000_1797da173f2e.md), over the 82 answered
-questions, faithfulness is 0.827 and answer relevancy 0.775. Against 40 human labels
-(`eval/judge_calibration.jsonl`) the judge agrees on 65.0% with Cohen's kappa 0.376 (95% bootstrap
-interval 0.191 to 0.614); it flags all 13 answers labelled not faithful but also 14 of the 27
-labelled faithful, so its scores are a weak, strict signal ([ADR-005](docs/adr/005-ci-and-evaluation.md)). Reports are written to
-`eval/reports/<date>_<git sha>_<config hash>.{md,json}`. The gate fails while
-`eval/thresholds.yaml` is empty.
+limit) with a file cache per judged answer. The judge reads the same excerpt section as the
+generator, and faithfulness splits answers into claims with `prompts/judge_statements.md`, which
+keeps each claim's conditions. In
+[2026-12-10_6d4d6ce_1797da173f2e.md](eval/reports/2026-12-10_6d4d6ce_1797da173f2e.md), over the
+82 answered questions, faithfulness is 0.929 and answer relevancy 0.773. Against 40 human labels
+(`eval/judge_calibration.jsonl`) the judge agrees on 92.5% with Cohen's kappa 0.839 (95% bootstrap
+interval 0.635 to 1.000); it flags all 13 answers labelled not faithful and 3 of the 27 labelled
+faithful ([ADR-005](docs/adr/005-ci-and-evaluation.md)). Reports are written to
+`eval/reports/<date>_<git sha>_<config hash>.{md,json}`. The gate reads the newest
+full report of the current config hash and checks it against `eval/thresholds.yaml`: regression
+limits set a little below the 2026-12-10 report, with faithfulness included, so it passes only on
+a report run with `--judge`.
 
 ## Layout
 

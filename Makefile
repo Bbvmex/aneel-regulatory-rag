@@ -3,7 +3,7 @@
 .DEFAULT_GOAL := help
 UV ?= uv
 
-.PHONY: help setup setup-ml lint format test smoke qdrant-up qdrant-down extract fixtures ingest models index query llm-server ask draft-brief draft-add validate-dataset generator-pilot serve eval calibration eval-gate
+.PHONY: help setup setup-ml lint format test smoke qdrant-up qdrant-down extract fixtures ingest models index query llm-server ask draft-brief draft-add validate-dataset generator-pilot serve eval calibration judge-variance eval-gate
 
 help: ## List available targets
 	@$(UV) run --no-sync python scripts/make_help.py $(MAKEFILE_LIST)
@@ -83,6 +83,9 @@ eval: ## Ablations + full graph on validated items, writes eval/reports [ARGS="-
 
 calibration: ## Draft eval/judge_calibration.jsonl from the latest eval report (human labels)
 	$(UV) run python -m eval.make_calibration
+
+judge-variance: ## Repeat the judge's faithfulness on the calibration set, writes eval/reports (decision 74)
+	$(UV) run python -m eval.judge_variance
 
 eval-gate: ## Fail if the current config's report misses eval/thresholds.yaml (fails while empty)
 	$(UV) run python -m eval.gate
