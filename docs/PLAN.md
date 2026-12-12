@@ -6,7 +6,7 @@
 
 ## Status
 
-_Atualizado em 2026-12-10._
+_Atualizado em 2026-12-11._
 
 | Fase | Estado | Referência |
 |---|---|---|
@@ -15,12 +15,12 @@ _Atualizado em 2026-12-10._
 | 2 — Chunking + indexação + retrieval | **concluída** (merge em 2026-10-23), incluindo a rodada 5 de revisão | PR #4, commit `6caf7f8`; rodada 5 no PR #6, commit `b4e01de` |
 | 3 — Grafo + validação + abstenção | **concluída** (merge em 2026-11-12) | PR #7, commit `377cbfd` |
 | 4 — Dataset | **concluída** (merge em 2026-11-12; validação humana concluída em 2026-11-12: 90 de 90 `validated`). Corpus atualizado para a versão de 27/10/2026 (decisões 46 e 47) antes de terminar a validação | PR #8, commit `000e239`; corpus no PR #9, commit `df9cd2c`; validação em `chore/dataset-validated` |
-| 5 — Avaliação | **em andamento**: código no `main` (merge em 2026-12-04, squash dos PRs #11 a #14), mas a fase só fecha quando as **Pendências** abertas forem resolvidas. Gerador fixado (48), prompt dos IDs (51), reranker com loop e cache (49 e 50), métricas, runner, ablações, cache do juiz, calibração e eval-gate (52 a 57), troca e ritmo do juiz (58 a 60), hybrid determinístico (62), definições (63, 68 e 70), definição de fiel e calibração ampliada (65 e 67). | PR #11, commit `423341d`; PRs #12 a #14, commit `aa66198`; juiz no PR #16, commit `a5818c1`; último relatório `eval/reports/2026-12-10_6d4d6ce_1797da173f2e.md` |
+| 5 — Avaliação | **concluída** (confirmada pelo dono em 2026-12-11, depois do merge do PR #17). Código no `main` desde 2026-12-04 (squash dos PRs #11 a #14). Gerador fixado (48), prompt dos IDs (51), reranker com loop e cache (49 e 50), métricas, runner, ablações, cache do juiz, calibração e eval-gate (52 a 57), troca e ritmo do juiz (58 a 60), hybrid determinístico (62), definições (63, 68 e 70), definição de fiel e calibração ampliada (65 e 67), correções e variação do juiz (75 e 76), faithfulness no gate (77) e limiares (78). | PR #11, commit `423341d`; PRs #12 a #14, commit `aa66198`; juiz no PR #16, commit `a5818c1`; correções do juiz e limiares no PR #17, commit `6cedd6f`; relatório de referência do gate `eval/reports/2026-12-10_6d4d6ce_1797da173f2e.md` |
 | 6 (opcional), 7, 8 (bônus) | pendentes | — |
 
 ### Pendências
 
-Lista fixa: atualizada a cada mudança. Os itens abertos abaixo bloqueiam o fechamento da Fase 5.
+Lista fixa: atualizada a cada mudança. Todos os itens da Fase 5 estão fechados.
 
 - [x] **Dono:** validar as 6 perguntas de definições do Art. 2 (`q-091` a `q-096`, lote 4). Feito em 2026-12-01.
 - [x] **Dono:** rotular `eval/judge_calibration.jsonl` (18 fiéis, 2 não fiéis). Feito em 2026-12-02.
@@ -44,7 +44,8 @@ Lista fixa: atualizada a cada mudança. Os itens abertos abaixo bloqueiam o fech
 - [x] **Dono:** revisar e fazer o merge dos PRs #11 a #14. Feito em 2026-12-04 (squash).
 - [x] **Dono:** merge do PR #15 (status do PLAN e rótulos `c-021` a `c-040`). Feito em 2026-12-10.
 - [x] **Dono:** merge do PR #16 (juiz `nvidia/nemotron-3-ultra-550b-a55b`, relatório de 2026-12-09, decisões 73 e 74). Feito em 2026-12-10.
-- [ ] **Claude:** marcar a Fase 5 como concluída nesta seção quando os itens acima fecharem e o dono confirmar.
+- [x] **Dono:** merge do PR #17 (correções e variação do juiz, lote 5 confirmado, limiares; decisões 75 a 78). Feito em 2026-12-11 (squash).
+- [x] **Claude:** marcar a Fase 5 como concluída nesta seção quando os itens acima fecharem e o dono confirmar. Feito em 2026-12-11.
 - A Fase 6 só começa com autorização do dono.
 
 ### Decisões tomadas fora do plano
