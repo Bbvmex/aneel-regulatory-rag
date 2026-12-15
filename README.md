@@ -236,27 +236,11 @@ multi-article questions.
 
 ## Limitations
 
-- **Not the official publication.** leis.org is ANEEL's official legislation platform, but the
-  compiled text does not replace the publication in the Diário Oficial da União.
-- **Dated snapshot.** The corpus is a manual snapshot; its date, last annotated amending act and
-  SHA-256 hashes are in [data/raw/SOURCE.md](data/raw/SOURCE.md). Later amendments are not covered
-  until the snapshot is refreshed and re-indexed.
-- **Figures and formulas are missing.** Images in the official text (formulas, tables drawn as
-  pictures) carry content that is not in the extracted text.
-- **Heuristic parser.** §, inciso and alínea boundaries are recovered from line breaks and labels;
-  the defects found in the official text are handled and listed in `ingest_report.md`, but new
-  amendments may bring new ones.
-- **Annexes are indexed but outside the dataset**, so their retrieval quality is not measured.
-- **Small dataset.** 110 questions, written from seeded samples and validated by one person; the
-  numbers have wide uncertainty and slices (e.g. definitions) are smaller still.
-- **LLM judge.** Faithfulness depends on a remote judge on a free endpoint that may change or
-  disappear; its agreement was measured against one person's labels, and its verdicts vary between
-  calls. Answer relevancy has no human calibration.
-- **Known failures.** Some definitions are still missed by retrieval or answered with an invalid
-  citation and then abstained; the per-question table of the reference report lists them.
-- **Local hardware.** The generator needs a llama.cpp build and a GPU-capable machine; answers are
-  slow on a laptop, and the reranker on CPU is too slow for interactive use at scale.
-- **Deep links** highlight the passage only in Chromium with the page already loaded (see above).
+- The compiled text on leis.org does not replace the publication in the Diário Oficial da União.
+- The corpus is a dated snapshot ([data/raw/SOURCE.md](data/raw/SOURCE.md)); later amendments need a re-index.
+- Content shown only as images (formulas, some tables) is not in the text.
+- The parser recovers §, inciso and alínea boundaries heuristically.
+- The evaluation dataset is small, and faithfulness is scored by an LLM judge.
 
 ## Layout
 
