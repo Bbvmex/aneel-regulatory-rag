@@ -6,7 +6,7 @@
 
 ## Status
 
-_Atualizado em 2026-12-11._
+_Atualizado em 2026-12-17._
 
 | Fase | Estado | Referência |
 |---|---|---|
@@ -16,11 +16,12 @@ _Atualizado em 2026-12-11._
 | 3 — Grafo + validação + abstenção | **concluída** (merge em 2026-11-12) | PR #7, commit `377cbfd` |
 | 4 — Dataset | **concluída** (merge em 2026-11-12; validação humana concluída em 2026-11-12: 90 de 90 `validated`). Corpus atualizado para a versão de 27/10/2026 (decisões 46 e 47) antes de terminar a validação | PR #8, commit `000e239`; corpus no PR #9, commit `df9cd2c`; validação em `chore/dataset-validated` |
 | 5 — Avaliação | **concluída** (confirmada pelo dono em 2026-12-11, depois do merge do PR #17). Código no `main` desde 2026-12-04 (squash dos PRs #11 a #14). Gerador fixado (48), prompt dos IDs (51), reranker com loop e cache (49 e 50), métricas, runner, ablações, cache do juiz, calibração e eval-gate (52 a 57), troca e ritmo do juiz (58 a 60), hybrid determinístico (62), definições (63, 68 e 70), definição de fiel e calibração ampliada (65 e 67), correções e variação do juiz (75 e 76), faithfulness no gate (77) e limiares (78). | PR #11, commit `423341d`; PRs #12 a #14, commit `aa66198`; juiz no PR #16, commit `a5818c1`; correções do juiz e limiares no PR #17, commit `6cedd6f`; relatório de referência do gate `eval/reports/2026-12-10_6d4d6ce_1797da173f2e.md` |
-| 6 (opcional), 7, 8 (bônus) | pendentes | — |
+| 7 — README final | **concluída** (merge em 2026-12-17). Com ela, o corte de publicação (Fases 0–5 + 7) está completo. | PR #19, commit `efcf62a` |
+| 6 (opcional), 8 (bônus) | pendentes | — |
 
 ### Pendências
 
-Lista fixa: atualizada a cada mudança. Todos os itens da Fase 5 estão fechados.
+Lista fixa: atualizada a cada mudança. Todos os itens das Fases 5 e 7 estão fechados.
 
 - [x] **Dono:** validar as 6 perguntas de definições do Art. 2 (`q-091` a `q-096`, lote 4). Feito em 2026-12-01.
 - [x] **Dono:** rotular `eval/judge_calibration.jsonl` (18 fiéis, 2 não fiéis). Feito em 2026-12-02.
@@ -46,6 +47,8 @@ Lista fixa: atualizada a cada mudança. Todos os itens da Fase 5 estão fechados
 - [x] **Dono:** merge do PR #16 (juiz `nvidia/nemotron-3-ultra-550b-a55b`, relatório de 2026-12-09, decisões 73 e 74). Feito em 2026-12-10.
 - [x] **Dono:** merge do PR #17 (correções e variação do juiz, lote 5 confirmado, limiares; decisões 75 a 78). Feito em 2026-12-11 (squash).
 - [x] **Claude:** marcar a Fase 5 como concluída nesta seção quando os itens acima fecharem e o dono confirmar. Feito em 2026-12-11.
+- [x] **Dono:** merge do PR #19 (Fase 7, README final). Feito em 2026-12-17.
+- [ ] **Dono:** decidir o escopo da Fase 8: o gerador já é local desde a Fase 5 (decisão 48), e comparar com um gerador hospedado esbarra na cota do free tier.
 - A Fase 6 só começa com autorização do dono.
 
 ### Decisões tomadas fora do plano
@@ -130,6 +133,7 @@ Lista fixa: atualizada a cada mudança. Todos os itens da Fase 5 estão fechados
 | 76 | **Variação do juiz medida** (dono, 2026-12-10): `make judge-variance` junta o veredito em cache e 4 chamadas novas por item de calibração (`calibration.variance_repeats`), 5 vereditos por item. Em `eval/reports/2026-12-10_9b94254_1797da173f2e_judge-variance.md`: kappa por rodada de 0,789 a 0,890 (média 0,849); 4 de 40 itens mudam de veredito (c-008, c-011, c-012, c-030); o voto da maioria dá acurácia 92,5% e kappa 0,839; as 13 respostas não fiéis são detectadas em todas as rodadas. O c-029 é reprovado nas 5 (alarme falso estável). O relatório fica fora do gate (sufixo `_judge-variance`). | `eval/judge_variance.py`, `config/eval.yaml` |
 | 77 | **Faithfulness no gate, com folga** (dono, 2026-12-11): com a concordância das decisões 75 e 76, a decisão 64 é revogada. `judge.faithfulness` entra em `eval/thresholds.yaml` com um `min` abaixo do valor do relatório, com folga para a variação medida (numa rodada o juiz reprova de 2 a 4 respostas fiéis). O answer relevancy continua só indicativo, porque não tem calibração humana. Consequência: o gate só passa com um relatório rodado com `--judge`. | ADR-005, `eval/thresholds.yaml` |
 | 78 | **Limiares do gate** (dono, 2026-12-11): gate de regressão, com cada limite um pouco abaixo de `eval/reports/2026-12-10_6d4d6ce_1797da173f2e.md` e a folga contada em perguntas. 9 métricas: `article_recall@5` e `unit_recall@5` min 0,92; `article_mrr` min 0,87; `abstention_accuracy` min 0,95; `false_abstention_rate` max 0,07; `answered_citing_expected` min 0,89; `citations_valid` min 0,97; `citations_invalid` max 0,02; `judge.faithfulness` min 0,88. Ficam fora: answer relevancy, recall@1 e @3, pool recall e citações imprecisas. Proposta e justificativa no PR #17. | `eval/thresholds.yaml` |
+| 79 | **README final** (dono, 2026-12-17): a seção `## Results` só traz números de relatório, e o `test_readme_numbers.py` confere, além do link para `eval/reports/`, que o relatório existe e contém cada número. As limitações ficam nas seis do plano, em cinco linhas curtas. Descrição do repositório no GitHub sem "tracing" (a Fase 6 não foi feita) e topics adicionados. | `README.md`, PR #19 |
 
 ---
 
